@@ -61,6 +61,10 @@ server {
       "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-iIY2TwlaCTpPSFSbruLQ9SL9y7OX1rhF9yW42iQ82U4='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
       always;
 
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+    }
+
     location / {
         try_files $uri $uri/ =404;
     }
