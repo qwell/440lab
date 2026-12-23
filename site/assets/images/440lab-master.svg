@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 135.46667 135.46666"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="440lab-master.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="px"
+     showgrid="true"
+     showguides="false"
+     inkscape:lockguides="false"
+     inkscape:zoom="1.1335957"
+     inkscape:cx="229.35867"
+     inkscape:cy="250.08916"
+     inkscape:window-width="1918"
+     inkscape:window-height="1011"
+     inkscape:window-x="952"
+     inkscape:window-y="1050"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="px"
+       originx="4.2333331"
+       originy="4.2333331"
+       spacingx="2.6458333"
+       spacingy="2.6458333"
+       empcolor="#3f3fff"
+       empopacity="0.25098039"
+       color="#3f3fff"
+       opacity="0.1254902"
+       empspacing="5"
+       enabled="true"
+       visible="true"
+       snapvisiblegridlinesonly="true"
+       dotted="false" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <linearGradient
+       id="linearGradient6"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop7" />
+      <stop
+         style="stop-color:#000000;stop-opacity:0;"
+         offset="1"
+         id="stop8" />
+    </linearGradient>
+    <linearGradient
+       id="swatch2"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="swatch1"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop1" />
+    </linearGradient>
+    <rect
+       x="380"
+       y="250"
+       width="0"
+       height="50"
+       id="rect2" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient6"
+       id="linearGradient8"
+       x1="8.1309881"
+       y1="46.513733"
+       x2="138.60272"
+       y2="46.513733"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
+     inkscape:label="logo"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="display:inline;fill:#101722;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0;paint-order:markers fill stroke"
+       id="rect1"
+       width="135.46666"
+       height="135.46667"
+       x="-6.3598254e-06"
+       y="0"
+       inkscape:label="background" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:39.052px;line-height:1.25;font-family:'Franklin Gothic Medium';-inkscape-font-specification:'Franklin Gothic Medium, ';letter-spacing:0px;word-spacing:0px;mix-blend-mode:normal;fill:#ffffff;fill-opacity:1;stroke:#101722;stroke-width:0.526019;stroke-dasharray:none;stroke-opacity:1"
+       x="13.584209"
+       y="90.840034"
+       id="text1"
+       transform="scale(0.9256634,1.0803063)"
+       inkscape:label="440lab"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:39.052px;font-family:'Franklin Gothic Medium';-inkscape-font-specification:'Franklin Gothic Medium, ';fill:#ffffff;fill-opacity:1;stroke:#101722;stroke-width:0.526019;stroke-dasharray:none;stroke-opacity:1"
+         x="13.584209"
+         y="90.840034"><tspan
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:39.052px;font-family:'Franklin Gothic Heavy';-inkscape-font-specification:'Franklin Gothic Heavy, ';fill:#ffffff;fill-opacity:1;stroke:#101722;stroke-width:0.526019;stroke-dasharray:none;stroke-opacity:1"
+           id="tspan3">440</tspan><tspan
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:39.052px;font-family:'Franklin Gothic Book';-inkscape-font-specification:'Franklin Gothic Book, ';fill:#ffffff;fill-opacity:1;stroke:#101722;stroke-width:0.526019;stroke-dasharray:none;stroke-opacity:1"
+           id="tspan2">lab</tspan></tspan></text>
+    <path
+       style="mix-blend-mode:normal;fill:none;stroke:#43d9ba;stroke-width:2.20307;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+       d="M 4.2334078,51.329241 C 9.5250738,46.037574 17.462574,38.100074 25.400073,38.100074 c 7.487816,0 16.17479,8.164148 21.166666,13.229167 4.883027,4.954575 13.522855,13.229167 21.166665,13.229167 7.64381,0 16.2447,-8.3072 21.16667,-13.229167 5.29166,-5.291667 13.229156,-13.229167 21.166656,-13.229167 7.48782,0 15.875,7.9375 21.16667,13.229167"
+       id="path2"
+       sodipodi:nodetypes="csssssc"
+       inkscape:label="sinewave" />
+  </g>
+</svg>

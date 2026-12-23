@@ -6,19 +6,13 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#111111",
-    "theme_color": "#111111",
+    "background_color": "#101722",
+    "theme_color": "#101722",
     "icons": [
         {
-            "src": "assets/images/logo-dark-192x192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "any"
-        },
-        {
-            "src": "assets/images/logo-dark-512x512.png",
-            "sizes": "512x512",
-            "type": "image/png",
+            "src": "assets/images/440lab-square.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
             "purpose": "any"
         }
     ]

@@ -1,4 +1,4 @@
-const CACHE_NAME = '440lab-v2';
+const CACHE_NAME = '440lab-v2.1';
 const UNCACHED_AUDIO_ASSET_PATTERN = /\.(?:mid|midi|sf2|sf3)(?:\.js)?$/iu;
 
 const APP_SHELL = [
@@ -22,8 +22,9 @@ const APP_SHELL = [
 
     './assets/fonts/NotoMusic-Regular.ttf',
 
-    './assets/images/logo-dark-192x192.png',
-    './assets/images/logo-dark-512x512.png',
+    './assets/images/440lab.svg',
+    './assets/images/440lab-square.svg',
+    './assets/images/440lab-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
