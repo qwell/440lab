@@ -20,7 +20,7 @@
 
     --page-width: 1200px;
     --column-gap: 24px;
-    --layout-content-width: min(var(--page-width), calc(100vw - 28px));
+    --layout-content-width: min(var(--page-width), calc(100cqw - 28px));
     --field-width: calc(
         (var(--layout-content-width) - var(--column-gap) * 3) / 4
     );
@@ -75,6 +75,7 @@ body {
 
 body {
     min-height: 100dvh;
+    container-type: inline-size;
 
     display: flex;
     flex-direction: column;
@@ -106,7 +107,7 @@ body {
 @media (max-width: 560px) {
     :root {
         --column-gap: 12px;
-        --layout-content-width: calc(100vw - 16px);
+        --layout-content-width: calc(100cqw - 16px);
     }
 }
 

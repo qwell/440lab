@@ -325,6 +325,7 @@ main.is-drag-over::after {
 .midi-player-status {
     display: block;
 
+    overflow-wrap: anywhere;
     white-space: pre-line;
 }
 
@@ -494,14 +495,13 @@ main.is-drag-over::after {
 }
 
 .midi-piano-roll {
-    --midi-piano-roll-keyboard-width: 6rem;
-    --midi-piano-roll-row-height: 1.5rem;
+    --midi-piano-roll-key-length: 3;
     --midi-piano-roll-header-clearance: 5rem;
 }
 
 .midi-piano-roll-stage {
     display: grid;
-    grid-template-columns: var(--midi-piano-roll-keyboard-width) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
 
     max-height: calc(
         100dvh - var(--midi-piano-roll-header-clearance) -
@@ -524,6 +524,10 @@ main.is-drag-over::after {
 }
 
 .midi-piano-roll-keyboard {
+    box-sizing: content-box;
+    aspect-ratio: calc(
+        var(--midi-piano-roll-key-length) / var(--midi-piano-roll-pitch-extent)
+    );
     overflow: hidden;
 
     border-right: 1px solid #777;
@@ -544,7 +548,6 @@ main.is-drag-over::after {
     right: 0;
 
     box-sizing: border-box;
-    height: var(--midi-piano-roll-row-height);
 }
 
 .midi-piano-roll-key {
@@ -583,7 +586,7 @@ main.is-drag-over::after {
     left: 0;
     z-index: 3;
 
-    width: 85%;
+    width: calc(100% * var(--midi-piano-roll-black-key-length));
 
     border-color: #000;
 
@@ -612,9 +615,7 @@ main.is-drag-over::after {
 }
 
 .midi-piano-roll-key.is-black.is-active::after {
-    inset: 0 auto 0 58.823529%;
-
-    width: 41.176471%;
+    width: calc(100% - 50% / var(--midi-piano-roll-black-key-length));
 }
 
 .midi-piano-roll-key.is-auditioned,
@@ -704,22 +705,23 @@ main.is-drag-over::after {
 
 .midi-piano-roll-stage.is-vertical {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows:
-        var(--midi-piano-roll-keyboard-width) minmax(0, 1fr)
-        auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
 
+    max-width: 100%;
     height: calc(
         100dvh - var(--midi-piano-roll-header-clearance) -
             var(--footer-height) - var(--main-padding) - 0.5rem
     );
     min-height: 18rem;
 
-    overflow-x: auto;
     overflow-y: hidden;
 }
 
 .midi-piano-roll-stage.is-vertical .midi-piano-roll-keyboard {
-    height: var(--midi-piano-roll-keyboard-width);
+    width: 100%;
+    aspect-ratio: calc(
+        var(--midi-piano-roll-pitch-extent) / var(--midi-piano-roll-key-length)
+    );
 
     border-right: 0;
     border-bottom: 1px solid #777;
@@ -747,7 +749,7 @@ main.is-drag-over::after {
 }
 
 .midi-piano-roll-stage.is-vertical .midi-piano-roll-key.is-black {
-    height: 85%;
+    height: calc(100% * var(--midi-piano-roll-black-key-length));
 }
 
 .midi-piano-roll-stage.is-vertical .midi-piano-roll-key-label {
@@ -779,10 +781,7 @@ main.is-drag-over::after {
 
 .midi-piano-roll-stage.is-vertical
     .midi-piano-roll-key.is-black.is-active::after {
-    inset: 58.823529% 0 auto;
-
-    width: 100%;
-    height: 41.176471%;
+    height: calc(100% - 50% / var(--midi-piano-roll-black-key-length));
 }
 
 .midi-piano-roll-stage.is-vertical .midi-piano-roll-rows {
@@ -1532,10 +1531,6 @@ main.is-drag-over::after {
 }
 
 @media (max-width: 560px) {
-    .midi-piano-roll {
-        --midi-piano-roll-keyboard-width: 4.75rem;
-    }
-
     .tuner-tuning-note {
         font-size: 28px;
     }
@@ -1548,5 +1543,6 @@ main.is-drag-over::after {
 @media (max-width: 340px) {
     .midi-piano-roll {
         --midi-piano-roll-header-clearance: 12rem;
+        --midi-piano-roll-orientation: horizontal;
     }
 }

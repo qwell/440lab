@@ -55,21 +55,6 @@ function saveCurrentSettings() {
     engine.saveSettings(currentSettings());
 }
 
-function initializeMidiPianoRollOrientation() {
-    const orientation = window.matchMedia('(orientation: landscape)');
-    const renderOrientation = ({ matches }) =>
-        renderSettingValue(
-            'midi-piano-roll-orientation',
-            matches ? 'vertical' : 'horizontal'
-        );
-    renderOrientation(orientation);
-    orientation.addEventListener('change', (event) => {
-        renderOrientation(event);
-        renderMidiPianoRoll();
-        saveCurrentSettings();
-    });
-}
-
 function restoreSettings() {
     renderSettings(engine.loadSettings());
     saveCurrentSettings();
@@ -1137,7 +1122,6 @@ function syncMidiTrackMutes() {
 
 function midiTrackColor(trackIndex) {
     const hue = (210 + trackIndex * 137.51) % 360;
-    //return `hsl(${hue} 72% 62%)`;
     return `oklch(70% 0.15 ${hue})`;
 }
 
@@ -4095,7 +4079,6 @@ function initialize() {
         })
     );
     initializeTunerInstruments();
-    initializeMidiPianoRollOrientation();
     restoreSettings();
     updateTunerInstrument();
     restoreSetting('tuner-tuning-tuning');

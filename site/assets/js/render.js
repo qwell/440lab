@@ -1,15 +1,16 @@
 'use strict';
 
 const MIDI_PIANO_ROLL_MAX_BARLINES = 10000;
-const MIDI_PIANO_ROLL_BLACK_KEY_WIDTH = 0.625;
+const MIDI_PIANO_ROLL_BLACK_KEY_WIDTH = 0.6;
+const MIDI_PIANO_ROLL_BLACK_KEY_LENGTH = 0.675;
 const MIDI_PIANO_ROLL_BLACK_PITCH_CLASSES = new Set([1, 3, 6, 8, 10]);
 const MIDI_PIANO_ROLL_EDGE_KEY_SIZE = 0.5;
 const MIDI_PIANO_ROLL_KEY_OFFSETS = [
-    0, 0.6875, 1, 1.6875, 2, 3, 3.6875, 4, 4.6875, 5, 5.6875, 6,
+    0, 0.7, 1, 1.7, 2, 3, 3.7, 4, 4.7, 5, 5.7, 6,
 ];
 const MIDI_PIANO_ROLL_NOTE_GAP_REM = 0.125;
 const MIDI_PIANO_ROLL_MAX_COLUMN_WIDTH_REM = 2.5;
-const MIDI_PIANO_ROLL_MIN_COLUMN_WIDTH_REM = 1.5;
+const MIDI_PIANO_ROLL_MIN_NOTE_WIDTH_REM = 0.6;
 const MIDI_PIANO_ROLL_REM_PER_QUARTER = 7.5;
 const MIDI_PIANO_ROLL_ROW_HEIGHT_REM = 1.5;
 const RHYTHM_SHEET_CORRECT_CENTS = 25;
@@ -3278,6 +3279,14 @@ function createMidiPianoRollKeyboard(minimumNote, maximumNote, pitchLayout) {
     const rows = document.createElement('div');
     const vertical = midiPlayer.pianoRollOrientation === 'vertical';
     keyboard.className = 'midi-piano-roll-keyboard';
+    keyboard.style.setProperty(
+        '--midi-piano-roll-black-key-length',
+        MIDI_PIANO_ROLL_BLACK_KEY_LENGTH
+    );
+    keyboard.style.setProperty(
+        '--midi-piano-roll-pitch-extent',
+        pitchLayout.extent
+    );
     if (!vertical) {
         keyboard.style.height = `${pitchLayout.extent * MIDI_PIANO_ROLL_ROW_HEIGHT_REM}rem`;
     }
@@ -3410,7 +3419,27 @@ function renderMidiPianoRoll() {
 
     const minimumNote = Math.min(...midiPlayer.notes.map((note) => note.midi));
     const maximumNote = Math.max(...midiPlayer.notes.map((note) => note.midi));
-    const orientation = readSettingValue('midi-piano-roll-orientation');
+    const pitchLayout = midiPianoRollPitchLayout(minimumNote, maximumNote);
+    const narrowestLane = Math.min(
+        ...[...pitchLayout.pitches.values()].map(({ lane }) => lane.size)
+    );
+    const remPixels = Number.parseFloat(
+        getComputedStyle(document.documentElement).fontSize
+    );
+    const minimumWidth =
+        (pitchLayout.extent * MIDI_PIANO_ROLL_MIN_NOTE_WIDTH_REM * remPixels) /
+            narrowestLane +
+        2;
+    const getOrientation = (width) => {
+        const orientation = getComputedStyle(pianoRoll).getPropertyValue(
+            '--midi-piano-roll-orientation'
+        );
+        return orientation === 'horizontal' ||
+            (width > 0 && width < minimumWidth)
+            ? 'horizontal'
+            : 'vertical';
+    };
+    const orientation = getOrientation(pianoRoll.getBoundingClientRect().width);
     const vertical = orientation === 'vertical';
     const timeRow = pianoRoll
         .closest('[data-mode-panel="piano-roll"]')
@@ -3418,7 +3447,6 @@ function renderMidiPianoRoll() {
     if (!vertical) {
         timeRow?.style.removeProperty('width');
     }
-    const pitchLayout = midiPianoRollPitchLayout(minimumNote, maximumNote);
     const rotateKeyLabels =
         vertical &&
         [...pitchLayout.pitches.keys()].some(
@@ -3471,27 +3499,13 @@ function renderMidiPianoRoll() {
     viewport.append(rows, timeline);
     stage.append(keyboard, viewport, legend);
     pianoRoll.append(stage);
-    const updateVerticalPitchWidth = (width) => {
-        if (!vertical) {
-            return;
-        }
-        const remPixels = Number.parseFloat(
-            getComputedStyle(document.documentElement).fontSize
-        );
-        const columnWidth = clamp(
-            width / remPixels / pitchLayout.extent,
-            MIDI_PIANO_ROLL_MIN_COLUMN_WIDTH_REM,
-            MIDI_PIANO_ROLL_MAX_COLUMN_WIDTH_REM
-        );
-        const keyboardWidth = `${columnWidth * pitchLayout.extent}rem`;
+    if (vertical) {
+        const keyboardWidth = `${pitchLayout.extent * MIDI_PIANO_ROLL_MAX_COLUMN_WIDTH_REM}rem`;
         stage.style.width = keyboardWidth;
-        keyboard.style.width = keyboardWidth;
-        viewport.style.width = keyboardWidth;
         if (timeRow) {
             timeRow.style.width = keyboardWidth;
         }
-    };
-    updateVerticalPitchWidth(pianoRoll.clientWidth);
+    }
     updateMidiInstrumentControls();
     midiPlayer.pianoRollLegendResizeObserver = new ResizeObserver(() => {
         balanceMidiPianoRollLegend(legend);
@@ -3499,9 +3513,6 @@ function renderMidiPianoRoll() {
     midiPlayer.pianoRollLegendResizeObserver.observe(legend);
     midiPlayer.pianoRollTimeline = timeline;
     const updateVisibleDuration = (size) => {
-        const remPixels = Number.parseFloat(
-            getComputedStyle(document.documentElement).fontSize
-        );
         midiPlayer.pianoRollVisibleDuration =
             (size / remPixels / MIDI_PIANO_ROLL_REM_PER_QUARTER) *
             midiPlayer.unitsPerQuarter;
@@ -3513,7 +3524,11 @@ function renderMidiPianoRoll() {
     midiPlayer.pianoRollResizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
             if (entry.target === pianoRoll) {
-                updateVerticalPitchWidth(entry.contentRect.width);
+                const width = entry.contentRect.width;
+                if (width && getOrientation(width) !== orientation) {
+                    renderMidiPianoRoll();
+                    return;
+                }
             } else {
                 updateVisibleDuration(
                     vertical
