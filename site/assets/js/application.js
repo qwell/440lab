@@ -568,6 +568,7 @@ const localSoundFonts = new Map();
 const vendorScripts = new Map();
 let midiAssetsPromise = null;
 let soundFontCatalogPromise = null;
+let preloadedSoundFont = null;
 let soundFontStatusRequest = 0;
 let playbackControlLoadingCount = 0;
 
@@ -604,6 +605,7 @@ function initializeSoundFonts() {
     bundledSoundFonts = bundledSoundFontFiles.map(assetName);
     renderSoundFontOptions();
     restoreSetting('shared-soundfont');
+    preloadSoundFont();
 }
 
 function midiLibraryOptions() {
@@ -2290,6 +2292,46 @@ function addSoundBank(soundBankManager, soundFontBuffer, soundFontId) {
     });
 }
 
+async function loadSoundFontBuffer(soundFontId) {
+    const localSoundFont = localSoundFonts.get(soundFontId);
+    if (localSoundFont) {
+        return localSoundFont.file.arrayBuffer();
+    }
+    if (isFileProtocol()) {
+        await loadScript(soundFontPath(soundFontId, 'js'));
+        return base64ToArrayBuffer(globalThis.soundFontData[soundFontId]);
+    }
+    const response = await fetch(
+        soundFontPath(soundFontId, soundFontExtension(soundFontId))
+    );
+    if (!response.ok) {
+        throw new Error(`Unable to load ${soundFontId}.`);
+    }
+    return response.arrayBuffer();
+}
+
+function preloadSoundFont() {
+    const soundFontId = readSettingValue('shared-soundfont');
+    if (
+        soundFontSynthesizer.soundFontId === soundFontId ||
+        preloadedSoundFont?.soundFontId === soundFontId ||
+        !bundledSoundFonts.includes(soundFontId) ||
+        localSoundFonts.has(soundFontId)
+    ) {
+        return;
+    }
+
+    const name = readSettingSelectedText('shared-soundfont') ?? soundFontId;
+    const hideLoading = showSoundFontLoading(name);
+    const promise = loadSoundFontBuffer(soundFontId).finally(hideLoading);
+    preloadedSoundFont = { soundFontId, promise };
+    promise.catch(() => {
+        if (preloadedSoundFont?.promise === promise) {
+            preloadedSoundFont = null;
+        }
+    });
+}
+
 async function loadSoundFont() {
     const soundFontId = readSettingValue('shared-soundfont');
     if (soundFontSynthesizer.soundFontId === soundFontId) {
@@ -2304,31 +2346,21 @@ async function loadSoundFont() {
     }
 
     const name = readSettingSelectedText('shared-soundfont') ?? soundFontId;
-    const hideLoading = showSoundFontLoading(name);
+    const localSoundFont = localSoundFonts.get(soundFontId);
+    const preloaded =
+        !localSoundFont && preloadedSoundFont?.soundFontId === soundFontId;
+    const hideLoading = preloaded ? null : showSoundFontLoading(name);
     const finishLoading = beginPlaybackControlLoading();
     soundFontSynthesizer.soundFontPromise = (async () => {
-        const localSoundFont = localSoundFonts.get(soundFontId);
         if (!localSoundFont && !bundledSoundFonts.includes(soundFontId)) {
             return false;
         }
 
-        let soundFontBuffer;
-        if (localSoundFont) {
-            soundFontBuffer = await localSoundFont.file.arrayBuffer();
-        } else if (isFileProtocol()) {
-            await loadScript(soundFontPath(soundFontId, 'js'));
-            soundFontBuffer = base64ToArrayBuffer(
-                globalThis.soundFontData[soundFontId]
-            );
-        } else {
-            const response = await fetch(
-                soundFontPath(soundFontId, soundFontExtension(soundFontId))
-            );
-            if (!response.ok) {
-                throw new Error(`Unable to load ${soundFontId}.`);
-            }
-            soundFontBuffer = await response.arrayBuffer();
-        }
+        const bufferPromise = preloaded
+            ? preloadedSoundFont.promise
+            : loadSoundFontBuffer(soundFontId);
+        preloadedSoundFont = null;
+        const soundFontBuffer = await bufferPromise;
 
         const metadata = soundFontMetadata(soundFontBuffer);
         if (!metadata) {
@@ -2370,7 +2402,7 @@ async function loadSoundFont() {
     } finally {
         soundFontSynthesizer.soundFontPromise = null;
         finishLoading();
-        hideLoading();
+        hideLoading?.();
     }
 }
 
@@ -2752,11 +2784,6 @@ async function loadMidiPlayer(file, source = null) {
         midiPlayback.loadedBuffer = null;
         setMidiPlayer(parsed, file.name, source);
         saveMidiPianoRollState();
-        prepareSoundFontPlayback().catch((error) => {
-            setMidiPlayerStatus(
-                getErrorString(error, 'Unable to load the SoundFont.')
-            );
-        });
     } catch (error) {
         if (loadRequest !== midiPlayer.loadRequest) {
             return;
