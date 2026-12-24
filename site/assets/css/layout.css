@@ -7,7 +7,7 @@
 
 .site-header {
     position: sticky;
-    z-index: 90;
+    z-index: 100;
     top: 0;
     anchor-name: --site-header;
 
@@ -143,7 +143,7 @@ body.nav-open .nav-toggle-icon::after {
 .site-nav {
     position: fixed;
     position-anchor: --site-header;
-    z-index: 2;
+    z-index: 99;
 
     top: anchor(bottom);
     bottom: var(--footer-height);
