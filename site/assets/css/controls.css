@@ -96,6 +96,15 @@ select {
     line-height: 1.2;
 }
 
+.field > label:has(> [data-i18n-arg]) {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+label [data-i18n-arg] {
+    white-space: nowrap;
+}
+
 .control-group {
     width: var(--control-width);
     max-width: 100%;

@@ -148,6 +148,15 @@ const MIDI_PERCUSSION_NOTATION = Object.freeze({
         voice: 'upper',
     },
 });
+
+function percussionName(
+    midi,
+    fallback = t('notation-percussion', 'Percussion')
+) {
+    const name = MIDI_PERCUSSION_NOTATION[midi]?.name;
+    return name ? t(`notation-percussion-${midi}`, name) : fallback;
+}
+
 const NOTE_VALUES = [
     { value: 1, name: 'whole', symbol: '𝅝', rest: '𝄻' },
     { value: 2, name: 'half', symbol: '𝅗𝅥', rest: '𝄼' },
@@ -318,17 +327,33 @@ function sheetNoteValue(note, meter) {
             };
         }
     }
-    throw new Error('Unsupported rhythm note duration');
+    throw new Error(
+        t('notation-unsupported-duration', 'Unsupported rhythm note duration')
+    );
 }
 
 function sheetNoteName(note, meter) {
-    const { name, dotted } = sheetNoteValue(note, meter);
-    return `${dotted ? 'dotted ' : ''}${name}`;
+    const { name, value, dotted } = sheetNoteValue(note, meter);
+    const label = t(
+        `notation-note-${note.multiMeasureRest ? 'multiple-measure' : value}`,
+        name
+    );
+    return dotted
+        ? t('notation-dotted', { note: label }, 'dotted {note}')
+        : label;
 }
 
 function sheetNotePosition(note, meter) {
     const { units, compound } = meter;
-    return `Bar ${sheetPositionFloor(note.beat, units) + 1}, ${compound ? 'subdivision' : 'beat'} ${(note.beat % units) + 1}`;
+    const bar = sheetPositionFloor(note.beat, units) + 1;
+    const beat = (note.beat % units) + 1;
+    return compound
+        ? t(
+              'notation-bar-subdivision',
+              { bar, beat },
+              'Bar {bar}, subdivision {beat}'
+          )
+        : t('notation-bar-beat', { bar, beat }, 'Bar {bar}, beat {beat}');
 }
 
 function sheetNoteSegments(note) {
@@ -347,7 +372,7 @@ function sheetNoteSegments(note) {
 function sheetWrittenName(note, meter) {
     return sheetNoteSegments(note)
         .map((segment) => sheetNoteName(segment, meter))
-        .join(' tied to ');
+        .join(t('notation-tie', ' tied to '));
 }
 
 function sheetDurationLabel(duration) {
@@ -364,7 +389,9 @@ function sheetDurationLabel(duration) {
 }
 
 function sheetDurationUnit(meter) {
-    return meter.compound ? 'subdivisions' : 'beats';
+    return meter.compound
+        ? t('notation-subdivisions', 'subdivisions')
+        : t('notation-beats', 'beats');
 }
 
 function createSheetLayout(score) {
@@ -517,10 +544,25 @@ function sheetBeamGroups(writtenNotes, meter, separateVoices = true) {
 
 function describeSheetScore(score) {
     return score.phrase
-        .map(
-            (note) =>
-                `${sheetNotePosition(note, score.meter)}: ${note.rest ? '' : `${music.noteNameFromMidi(note.midi, 'sharp')} `}${sheetWrittenName(note, score.meter)} ${note.rest ? 'rest' : 'note'}, ${sheetDurationLabel(note.duration)} ${sheetDurationUnit(score.meter)}.`
-        )
+        .map((note) => {
+            const position = sheetNotePosition(note, score.meter);
+            const name = sheetWrittenName(note, score.meter);
+            const duration = sheetDurationLabel(note.duration);
+            const unit = sheetDurationUnit(score.meter);
+            if (note.rest) {
+                return t(
+                    'notation-description-rest',
+                    { position, name, duration, unit },
+                    '{position}: {name} rest, {duration} {unit}.'
+                );
+            }
+            const pitch = music.noteNameFromMidi(note.midi, 'sharp');
+            return t(
+                'notation-description-note',
+                { position, pitch, name, duration, unit },
+                '{position}: {pitch} {name} note, {duration} {unit}.'
+            );
+        })
         .join(' ');
 }
 
@@ -552,4 +594,5 @@ const notation = Object.freeze({
     MIDI_MAX_DISPLAY_LEDGER_LINES,
     MIDI_MAX_LEDGER_LINES,
     MIDI_PERCUSSION_NOTATION,
+    percussionName,
 });

@@ -1,0 +1,20 @@
+{
+    "id": "/",
+    "lang": "zh-CN",
+    "name": "440 Lab",
+    "short_name": "440 Lab",
+    "description": "在线调音器、节拍器、MIDI 播放与可视化、节奏视奏练习，以及音高、音准、音程与和弦练耳训练工具。",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#101722",
+    "theme_color": "#101722",
+    "icons": [
+        {
+            "src": "../images/440lab-square.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
