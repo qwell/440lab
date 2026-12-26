@@ -1161,11 +1161,14 @@ function renderNavigationOpen(
             ? t('navigation-close', 'Close navigation')
             : t('navigation-open', 'Open navigation')
     );
-    siteNavigation.setAttribute('aria-hidden', String(!open));
-    siteNavigation.inert = !open;
-    if (restoreFocus) {
+    if (
+        restoreFocus ||
+        (!open && siteNavigation.contains(document.activeElement))
+    ) {
         navToggle.focus();
     }
+    siteNavigation.setAttribute('aria-hidden', String(!open));
+    siteNavigation.inert = !open;
 }
 
 function renderModeNavigation(navItems) {
