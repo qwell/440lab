@@ -1,5 +1,6 @@
 {
     "id": "/",
+    "lang": "en-US",
     "name": "440 Lab",
     "short_name": "440 Lab",
     "description": "Tuner, metronome, MIDI playback and visualization, rhythm practice, and ear training for pitch, intonation, intervals, and chords.",

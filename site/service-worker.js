@@ -1,4 +1,4 @@
-const CACHE_NAME = '440lab-v2.1';
+const CACHE_NAME = '440lab-v2.2';
 const UNCACHED_AUDIO_ASSET_PATTERN = /\.(?:mid|midi|sf2|sf3)(?:\.js)?$/iu;
 
 const APP_SHELL = [
@@ -12,6 +12,7 @@ const APP_SHELL = [
     './assets/css/practice.css',
 
     './assets/js/index.js',
+    './assets/js/i18n.js',
     './assets/js/music.js',
     './assets/js/notation.js',
     './assets/js/engine.js',
@@ -19,6 +20,8 @@ const APP_SHELL = [
     './assets/js/render.js',
     './assets/js/dom.js',
     './assets/js/application.js',
+
+    './assets/i18n/zh-CN.js',
 
     './assets/fonts/NotoMusic-Regular.ttf',
 

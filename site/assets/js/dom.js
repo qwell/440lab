@@ -100,7 +100,7 @@ function readSettingOptions(name) {
     const setting = getSetting(name);
     return {
         index: setting.selectedIndex,
-        values: [...setting.options].map((option) => option.value),
+        labels: [...setting.options].map((option) => option.textContent.trim()),
     };
 }
 
@@ -115,6 +115,11 @@ function isSetting(element) {
 function readSettings(storedSettings = {}) {
     const settings = {};
     const readNames = new Set();
+
+    // Preserve the language preference when the picker is hidden.
+    if (typeof storedSettings.global?.language === 'string') {
+        settings.global = { language: storedSettings.global.language };
+    }
 
     for (const element of document.querySelectorAll('[data-setting]')) {
         const name = element.dataset.setting;
@@ -1146,7 +1151,16 @@ function loadScript(source) {
             script.addEventListener('load', resolve, { once: true });
             script.addEventListener(
                 'error',
-                () => reject(new Error(`Unable to load ${source}.`)),
+                () =>
+                    reject(
+                        new Error(
+                            t(
+                                'file-load-error',
+                                { name: source },
+                                'Unable to load {name}.'
+                            )
+                        )
+                    ),
                 { once: true }
             );
             document.head.append(script);

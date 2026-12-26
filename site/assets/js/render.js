@@ -231,7 +231,13 @@ function destroySheetScore(score) {
 function positionSheetLane(score, scoreSelector, position) {
     const view = sheetNotationViews.get(score);
     if (!view) {
-        throw new Error(`Sheet score is not rendered: ${scoreSelector}`);
+        throw new Error(
+            t(
+                'notation-not-rendered',
+                { selector: scoreSelector },
+                'Sheet score is not rendered: {selector}'
+            )
+        );
     }
 
     view.position = position;
@@ -348,15 +354,22 @@ function renderSheetScore(score, scoreSelector, options = {}) {
         const clef = document.createElement('span');
         clef.className = `sheet-clef sheet-clef-${score.clef}`;
         clef.textContent = clefDefinition.symbol;
-        clef.title = `${score.clef[0].toUpperCase()}${score.clef.slice(1)} clef`;
+        clef.title = t(
+            `notation-clef-${score.clef}-title`,
+            `${score.clef[0].toUpperCase()}${score.clef.slice(1)} clef`
+        );
         const signature = document.createElement('span');
         signature.className = 'sheet-signature';
         signature.title =
             score.signature === '4/4'
-                ? 'Common time (4/4)'
+                ? t('notation-common-time', 'Common time (4/4)')
                 : score.signature === '2/2'
-                  ? 'Cut time (2/2)'
-                  : `${score.signature} time`;
+                  ? t('notation-cut-time', 'Cut time (2/2)')
+                  : t(
+                        'notation-time',
+                        { signature: score.signature },
+                        '{signature} time'
+                    );
         if (notation.SIGNATURE_SYMBOLS[score.signature]) {
             signature.textContent = notation.SIGNATURE_SYMBOLS[score.signature];
         } else {
@@ -617,12 +630,32 @@ function renderSheetScore(score, scoreSelector, options = {}) {
                 element.dataset.sheetNoteIndex = String(noteIndex);
                 element.style.left = `${x}rem`;
                 element.style.width = `${width}rem`;
-                const pitchName = note.rest
-                    ? ''
-                    : `${note.percussionName ?? music.noteNameFromMidi(note.midi, 'sharp')} `;
-                const tied =
-                    notation.sheetNoteSegments(note).length > 1 ? ' tied' : '';
-                element.title = `${pitchName}${notation.sheetNoteName(segment, score.meter)} ${note.rest ? 'rest' : `note${tied}`} - ${notation.sheetDurationLabel(segment.duration)} ${notation.sheetDurationUnit(score.meter)}`;
+                const name = notation.sheetNoteName(segment, score.meter);
+                const duration = notation.sheetDurationLabel(segment.duration);
+                const unit = notation.sheetDurationUnit(score.meter);
+                if (note.rest) {
+                    element.title = t(
+                        'notation-rest-title',
+                        { name, duration, unit },
+                        '{name} rest - {duration} {unit}'
+                    );
+                } else {
+                    const pitch =
+                        note.percussionName ??
+                        music.noteNameFromMidi(note.midi, 'sharp');
+                    const tied = notation.sheetNoteSegments(note).length > 1;
+                    element.title = tied
+                        ? t(
+                              'notation-tied-note-title',
+                              { pitch, name, duration, unit },
+                              '{pitch} {name} note tied - {duration} {unit}'
+                          )
+                        : t(
+                              'notation-note-title',
+                              { pitch, name, duration, unit },
+                              '{pitch} {name} note - {duration} {unit}'
+                          );
+                }
                 const symbol = document.createElement('span');
                 symbol.className = 'sheet-note-symbol';
                 symbol.setAttribute('aria-hidden', 'true');
@@ -970,10 +1003,22 @@ function setAnswerOptionState(button, answer, selected, correct) {
 function renderMicrophoneState() {
     const state = engine.microphoneState;
     const label = {
-        [engine.MICROPHONE_STATES.UNPROMPTED]: 'Enable microphone',
-        [engine.MICROPHONE_STATES.DENIED]: 'Retry microphone access',
-        [engine.MICROPHONE_STATES.LISTENING]: 'Pause microphone',
-        [engine.MICROPHONE_STATES.PAUSED]: 'Start microphone',
+        [engine.MICROPHONE_STATES.UNPROMPTED]: t(
+            'microphone-enable',
+            'Enable microphone'
+        ),
+        [engine.MICROPHONE_STATES.DENIED]: t(
+            'microphone-retry',
+            'Retry microphone access'
+        ),
+        [engine.MICROPHONE_STATES.LISTENING]: t(
+            'microphone-pause',
+            'Pause microphone'
+        ),
+        [engine.MICROPHONE_STATES.PAUSED]: t(
+            'microphone-start',
+            'Start microphone'
+        ),
     }[state];
     for (const button of getActions('global-microphone-toggle')) {
         button.dataset.microphoneState = state;
@@ -991,7 +1036,10 @@ function renderVolume(volume, icon) {
         `${Math.round(volume * 100)}%`;
     getOutput('global-volume-icon').textContent = icon;
     const button = getAction('global-volume-toggle');
-    const label = volume === 0 ? 'Restore volume' : 'Mute volume';
+    const label =
+        volume === 0
+            ? t('global-restore-volume', 'Restore volume')
+            : t('global-mute-volume', 'Mute volume');
     button.setAttribute('aria-label', label);
     button.title = label;
 }
@@ -1109,13 +1157,18 @@ function renderNavigationOpen(
     navToggle.setAttribute('aria-expanded', String(open));
     navToggle.setAttribute(
         'aria-label',
-        open ? 'Close navigation' : 'Open navigation'
+        open
+            ? t('navigation-close', 'Close navigation')
+            : t('navigation-open', 'Open navigation')
     );
-    siteNavigation.setAttribute('aria-hidden', String(!open));
-    siteNavigation.inert = !open;
-    if (restoreFocus) {
+    if (
+        restoreFocus ||
+        (!open && siteNavigation.contains(document.activeElement))
+    ) {
         navToggle.focus();
     }
+    siteNavigation.setAttribute('aria-hidden', String(!open));
+    siteNavigation.inert = !open;
 }
 
 function renderModeNavigation(navItems) {
@@ -1170,7 +1223,11 @@ function initializeTooltips() {
 
 function setTunerStatus(text) {
     if (tunerVoice !== null && tunerTargetMidi !== null) {
-        text = `Playing string tone · ${text}`;
+        text = t(
+            'tuner-tuning-playing-string',
+            { note: text },
+            'Playing string tone · {note}'
+        );
     }
     getOutput('tuner-tuning-status').textContent = text;
 }
@@ -1204,7 +1261,10 @@ function renderMidiPianoRollSelection(state) {
 function renderMidiLibrary(options) {
     for (const select of getInputs('shared-midi-library')) {
         const selected = select.value;
-        const placeholder = new Option('Choose MIDI file', '');
+        const placeholder = new Option(
+            t('midi-choose-file', 'Choose MIDI file'),
+            ''
+        );
         placeholder.disabled = true;
         select.replaceChildren(
             placeholder,
@@ -1248,7 +1308,11 @@ function showSoundFontLoading(name) {
     const request = String(++soundFontStatusRequest);
     for (const status of statuses) {
         status.dataset.request = request;
-        status.textContent = `Loading SoundFont: ${name}...`;
+        status.textContent = t(
+            'soundfont-loading',
+            { name },
+            'Loading SoundFont: {name}...'
+        );
         status.hidden = false;
     }
     return () => {
@@ -1271,7 +1335,9 @@ function setMidiPlayerStatus(status, loading = false) {
 }
 
 function setPlayPauseButtonState(button, playing) {
-    const action = playing ? 'Pause' : 'Play';
+    const action = playing
+        ? t('action-pause', 'Pause')
+        : t('action-play', 'Play');
     button.setAttribute('aria-pressed', String(playing));
     button.setAttribute('aria-label', action);
     button.title = action;
@@ -1305,11 +1371,19 @@ function updateMidiInstrumentControl(track) {
     for (const preset of presets) {
         names.set(preset.name, (names.get(preset.name) ?? 0) + 1);
     }
-    const options = [new Option('Reset', '')];
+    const options = [new Option(t('midi-reset', 'Reset'), '')];
     for (const preset of presets) {
         const duplicate = names.get(preset.name) > 1;
         const suffix = duplicate
-            ? ` — bank ${preset.bankMSB}:${preset.bankLSB}, program ${preset.program + 1}`
+            ? t(
+                  'midi-preset',
+                  {
+                      bank: preset.bankMSB,
+                      bankNumber: preset.bankLSB,
+                      program: preset.program + 1,
+                  },
+                  ' — bank {bank}:{bankNumber}, program {program}'
+              )
             : '';
         options.push(
             new Option(`${preset.name}${suffix}`, midiPresetValue(preset))
@@ -1362,22 +1436,36 @@ function updateMidiTrackToggle(track) {
     );
     if (toggle) {
         toggle.setAttribute('aria-pressed', String(track.enabled));
-        toggle.setAttribute(
-            'aria-label',
-            `${track.enabled ? 'Disable' : 'Enable'} ${track.name}`
-        );
-        toggle.title = `${track.enabled ? 'Disable' : 'Enable'} ${track.name}`;
+        toggle.title = track.enabled
+            ? t(
+                  'midi-sheet-disable-track',
+                  { name: track.name },
+                  'Disable {name}'
+              )
+            : t(
+                  'midi-sheet-enable-track',
+                  { name: track.name },
+                  'Enable {name}'
+              );
+        toggle.setAttribute('aria-label', toggle.title);
     }
     const legendToggle = document.querySelector(
         `[data-midi-piano-roll-track-index="${track.trackIndex}"] .midi-piano-roll-legend-toggle`
     );
     if (legendToggle) {
         legendToggle.setAttribute('aria-pressed', String(track.enabled));
-        legendToggle.setAttribute(
-            'aria-label',
-            `${track.enabled ? 'Mute' : 'Unmute'} ${track.name}`
-        );
-        legendToggle.title = `${track.enabled ? 'Mute' : 'Unmute'} ${track.name}`;
+        legendToggle.title = track.enabled
+            ? t(
+                  'midi-piano-roll-mute-track',
+                  { name: track.name },
+                  'Mute {name}'
+              )
+            : t(
+                  'midi-piano-roll-unmute-track',
+                  { name: track.name },
+                  'Unmute {name}'
+              );
+        legendToggle.setAttribute('aria-label', legendToggle.title);
         legendToggle
             .closest('li')
             ?.classList.toggle('is-disabled', !track.enabled);
@@ -1419,8 +1507,12 @@ function createMidiSheetTrack(track) {
     toggle.className = 'midi-sheet-track-toggle';
     toggle.type = 'button';
     toggle.setAttribute('aria-pressed', 'true');
-    toggle.setAttribute('aria-label', `Disable ${track.name}`);
-    toggle.title = `Disable ${track.name}`;
+    toggle.title = t(
+        'midi-sheet-disable-track',
+        { name: track.name },
+        'Disable {name}'
+    );
+    toggle.setAttribute('aria-label', toggle.title);
     toggle.addEventListener('click', () => {
         setMidiTrackEnabled(track, !track.enabled);
     });
@@ -1431,17 +1523,28 @@ function createMidiSheetTrack(track) {
     minimize.type = 'button';
     minimizeIcon.textContent = '−';
     minimize.append(minimizeIcon);
-    minimize.setAttribute('aria-label', `Minimize ${track.name}`);
-    minimize.title = `Minimize ${track.name}`;
+    minimize.title = t(
+        'midi-sheet-minimize-track',
+        { name: track.name },
+        'Minimize {name}'
+    );
+    minimize.setAttribute('aria-label', minimize.title);
     minimize.addEventListener('click', () => {
         track.minimized = !track.minimized;
         body.hidden = track.minimized;
         minimizeIcon.textContent = track.minimized ? '+' : '−';
-        minimize.setAttribute(
-            'aria-label',
-            `${track.minimized ? 'Restore' : 'Minimize'} ${track.name}`
-        );
-        minimize.title = `${track.minimized ? 'Restore' : 'Minimize'} ${track.name}`;
+        minimize.title = track.minimized
+            ? t(
+                  'midi-sheet-restore-track',
+                  { name: track.name },
+                  'Restore {name}'
+              )
+            : t(
+                  'midi-sheet-minimize-track',
+                  { name: track.name },
+                  'Minimize {name}'
+              );
+        minimize.setAttribute('aria-label', minimize.title);
     });
     header.append(minimize, heading);
     scoresElement.className = 'midi-sheet-track-scores';
@@ -1452,7 +1555,14 @@ function createMidiSheetTrack(track) {
         scoreElement.setAttribute('role', 'img');
         scoreElement.setAttribute(
             'aria-label',
-            `${track.name} ${score.clef} score`
+            t(
+                'midi-sheet-score',
+                {
+                    name: track.name,
+                    clef: t(`settings-value-clef-${score.clef}`, score.clef),
+                },
+                '{name} {clef} score'
+            )
         );
         scoresElement.append(scoreElement);
     }
@@ -1469,12 +1579,15 @@ function renderMidiFile(hasSignatureChanges) {
         const pianoRollLink = document.createElement('a');
         message.className = 'practice-note';
         pianoRollLink.href = '#midi/piano-roll';
-        pianoRollLink.textContent = 'Piano Roll';
+        pianoRollLink.dataset.i18nArg = 'pianoRoll';
+        message.dataset.i18n = 'midi-sheet-meter-changes';
+        pianoRollLink.textContent = t('midi-piano-roll-name', 'Piano Roll');
         message.append(
             'Sheet music does not yet support time-signature changes. Use ',
             pianoRollLink,
             ' for this MIDI file.'
         );
+        translateElement(message);
         tracksElement.replaceChildren(message);
     } else {
         tracksElement.replaceChildren(
@@ -1557,7 +1670,10 @@ function updateMidiPlayerTimer() {
     for (const seek of getInputs('shared-midi-seek')) {
         seek.max = String(midiPlayer.duration);
         seek.value = String(midiPlayer.elapsed);
-        seek.setAttribute('aria-valuetext', `${current} of ${total}`);
+        seek.setAttribute(
+            'aria-valuetext',
+            t('midi-progress', { current, total }, '{current} of {total}')
+        );
     }
 }
 
@@ -1739,41 +1855,78 @@ function renderRhythmSheetReport(
     stats.replaceChildren();
     for (const [label, value] of [
         [
-            'Average attack error',
-            `-${average(
-                attacks.filter(({ attack }) => attack < 0),
-                'attack'
-            )} ms, +${average(
-                attacks.filter(({ attack }) => attack >= 0),
-                'attack'
-            )} ms = ±${average(attacks, 'attack')} ms`,
+            t('rhythm-sheet-average-attack-error', 'Average attack error'),
+            t(
+                'rhythm-sheet-average-error',
+                {
+                    early: average(
+                        attacks.filter(({ attack }) => attack < 0),
+                        'attack'
+                    ),
+                    late: average(
+                        attacks.filter(({ attack }) => attack >= 0),
+                        'attack'
+                    ),
+                    average: average(attacks, 'attack'),
+                },
+                '-{early} ms, +{late} ms = ±{average} ms'
+            ),
         ],
         [
-            'Average release error',
-            `-${average(
-                releases.filter(({ release }) => release < 0),
-                'release'
-            )} ms, +${average(
-                releases.filter(({ release }) => release >= 0),
-                'release'
-            )} ms = ±${average(releases, 'release')} ms`,
+            t('rhythm-sheet-average-release-error', 'Average release error'),
+            t(
+                'rhythm-sheet-average-error',
+                {
+                    early: average(
+                        releases.filter(({ release }) => release < 0),
+                        'release'
+                    ),
+                    late: average(
+                        releases.filter(({ release }) => release >= 0),
+                        'release'
+                    ),
+                    average: average(releases, 'release'),
+                },
+                '-{early} ms, +{late} ms = ±{average} ms'
+            ),
         ],
-        ['Attack bias', bias(attacks, 'attack')],
-        ['Release bias', bias(releases, 'release')],
-        ['Missed notes', notes.length - attacks.length],
-        ['Unreleased notes', attacks.length - releases.length],
-        ['Spurious holds', rhythmSheet.extra],
+        [t('rhythm-sheet-attack-bias', 'Attack bias'), bias(attacks, 'attack')],
         [
-            'Average pitch error',
+            t('rhythm-sheet-release-bias', 'Release bias'),
+            bias(releases, 'release'),
+        ],
+        [
+            t('rhythm-sheet-missed-notes', 'Missed notes'),
+            notes.length - attacks.length,
+        ],
+        [
+            t('rhythm-sheet-unreleased-notes', 'Unreleased notes'),
+            attacks.length - releases.length,
+        ],
+        [t('rhythm-sheet-spurious-holds', 'Spurious holds'), rhythmSheet.extra],
+        [
+            t('rhythm-sheet-average-pitch-error', 'Average pitch error'),
             pitched.length
-                ? `${Math.round(pitched.reduce((sum, note) => sum + Math.abs(note.pitchError), 0) / pitched.length)} cents`
-                : 'Not scored',
+                ? t(
+                      'rhythm-sheet-pitch-error',
+                      {
+                          cents: Math.round(
+                              pitched.reduce(
+                                  (sum, note) =>
+                                      sum + Math.abs(note.pitchError),
+                                  0
+                              ) / pitched.length
+                          ),
+                      },
+                      '{cents} cents'
+                  )
+                : t('rhythm-sheet-not-scored', 'Not scored'),
         ],
         [
-            'Notes in tune',
+            t('rhythm-sheet-notes-in-tune', 'Notes in tune'),
             pitched.length
                 ? `${pitched.filter((note) => Math.abs(note.pitchError) <= RHYTHM_SHEET_CORRECT_CENTS).length} / ${pitched.length}`
-                : 'Not scored',
+                : t('rhythm-sheet-not-scored', 'Not scored'),
         ],
     ]) {
         const row = document.createElement('div');
@@ -1803,25 +1956,47 @@ function renderRhythmSheetReport(
         const holds = document.createElement('ul');
         if (note.rest) {
             const rest = document.createElement('li');
-            rest.textContent = 'Rest';
+            rest.textContent = t('rhythm-sheet-rest', 'Rest');
             holds.append(rest);
         } else {
             const attack =
                 note.attack === null
-                    ? 'Missed'
-                    : `Attack: ${rhythmOffset(note.attack)}`;
+                    ? t('rhythm-sheet-missed', 'Missed')
+                    : t(
+                          'rhythm-sheet-attack-time',
+                          { attack: rhythmOffset(note.attack) },
+                          'Attack: {attack}'
+                      );
             const release =
                 note.release === null
-                    ? 'not released'
-                    : `release: ${rhythmOffset(note.release)}`;
+                    ? t('rhythm-sheet-not-released', 'not released')
+                    : t(
+                          'rhythm-sheet-release-time',
+                          { release: rhythmOffset(note.release) },
+                          'release: {release}'
+                      );
             const detail = document.createElement('li');
             const timing =
-                note.attack === null ? 'Missed' : `${attack}, ${release}`;
-            const pitch =
+                note.attack === null
+                    ? t('rhythm-sheet-missed', 'Missed')
+                    : t(
+                          'rhythm-sheet-timing',
+                          { attack, release },
+                          '{attack}, {release}'
+                      );
+            const pitch = music.noteNameFromMidi(note.midi, 'sharp');
+            detail.textContent =
                 note.pitchError === null
-                    ? ''
-                    : `, ${signed(note.pitchError, 0)} cents`;
-            detail.textContent = `${music.noteNameFromMidi(note.midi, 'sharp')} - ${timing}${pitch}`;
+                    ? t(
+                          'rhythm-sheet-detail',
+                          { pitch, timing },
+                          '{pitch} - {timing}'
+                      )
+                    : t(
+                          'rhythm-sheet-detail-pitch',
+                          { pitch, timing, cents: signed(note.pitchError, 0) },
+                          '{pitch} - {timing}, {cents} cents'
+                      );
             holds.append(detail);
         }
         for (const hold of spurious) {
@@ -1832,7 +2007,11 @@ function renderRhythmSheetReport(
             const duration = Math.round(
                 (hold.end - hold.start) * rhythmSheet.interval * 1000
             );
-            detail.textContent = `Spurious hold: ${offset} ms, held ${duration} ms`;
+            detail.textContent = t(
+                'rhythm-sheet-spurious-hold-detail',
+                { offset, duration },
+                'Spurious hold: {offset} ms, held {duration} ms'
+            );
             holds.append(detail);
         }
         item.append(holds);
@@ -1842,8 +2021,11 @@ function renderRhythmSheetReport(
 }
 
 function renderRhythmSheetStatus(status) {
-    document.getElementById('rhythm-sheet-count-label').textContent =
-        `${status} - durations in ${notation.sheetDurationUnit(rhythmSheet.meter)}`;
+    document.getElementById('rhythm-sheet-count-label').textContent = t(
+        'rhythm-sheet-status',
+        { status, unit: notation.sheetDurationUnit(rhythmSheet.meter) },
+        '{status} - durations in {unit}'
+    );
 }
 
 function renderRhythmSheetMessage(message, loading = false) {
@@ -1901,15 +2083,35 @@ function renderRhythmMetronomeTap({
     bias,
     signed,
 }) {
-    const status = correct ? 'on beat' : error < 0 ? 'early' : 'late';
+    const status = correct
+        ? t('rhythm-metronome-status-on-beat', 'on beat')
+        : error < 0
+          ? t('rhythm-metronome-status-early', 'early')
+          : t('rhythm-metronome-status-late', 'late');
     const latest = document.createElement('span');
     const responseCount = document.createElement('span');
     const averageError = document.createElement('span');
     const averageBias = document.createElement('span');
-    latest.textContent = `${signed(error)} ms (${status})`;
-    responseCount.textContent = `Rolling samples: ${count}/${RHYTHM_METRONOME_RESPONSE_LIMIT}`;
-    averageError.textContent = `Average error: +/- ${Math.round(average)} ms`;
-    averageBias.textContent = `Bias: ${signed(bias)} ms`;
+    latest.textContent = t(
+        'rhythm-metronome-latest',
+        { error: signed(error), status },
+        '{error} ms ({status})'
+    );
+    responseCount.textContent = t(
+        'rhythm-metronome-samples',
+        { count, total: RHYTHM_METRONOME_RESPONSE_LIMIT },
+        'Rolling samples: {count}/{total}'
+    );
+    averageError.textContent = t(
+        'rhythm-metronome-average-error',
+        { error: Math.round(average) },
+        'Average error: +/- {error} ms'
+    );
+    averageBias.textContent = t(
+        'rhythm-metronome-bias',
+        { bias: signed(bias) },
+        'Bias: {bias} ms'
+    );
     document
         .getElementById('rhythm-metronome-result')
         .replaceChildren(latest, responseCount, averageError, averageBias);
@@ -1998,9 +2200,17 @@ function renderAdaptiveStatus(exercise, text) {
     getOutput(`${exercise}-adaptive-status`).textContent = text;
 }
 
+function adaptiveProgress(count) {
+    return t(
+        'adaptive-progress',
+        { count, total: ADAPTIVE_WINDOW_SIZE },
+        '{count} of {total} answers'
+    );
+}
+
 function renderAdaptiveProgress(exercise, answerCount, enabled) {
     getOutput(`${exercise}-adaptive-status`).textContent = enabled
-        ? `${answerCount} of ${ADAPTIVE_WINDOW_SIZE} answers`
+        ? adaptiveProgress(answerCount)
         : '';
 }
 
@@ -2128,7 +2338,10 @@ function renderPitchMemoryResponse(sliderValue, frequency) {
     getAction('pitch-memory-response-stop').disabled = false;
     getAction('pitch-memory-submit', response).disabled = false;
     setPitchMemoryStatus(
-        'Produce the remembered pitch or adjust the tone, then submit.'
+        t(
+            'pitch-memory-response',
+            'Produce the remembered pitch or adjust the tone, then submit.'
+        )
     );
 }
 
@@ -2145,14 +2358,14 @@ function renderPitchMemoryTrialCancelled(showStatus) {
     setPitchMemoryStopEnabled(false);
     hidePitchMemoryResponses();
     if (showStatus) {
-        setPitchMemoryStatus('Trial cancelled.');
+        setPitchMemoryStatus(t('pitch-memory-cancelled', 'Trial cancelled.'));
     }
 }
 
 function renderPitchMemoryTrialStopped() {
     setPitchMemoryStopEnabled(false);
     hidePitchMemoryResponses();
-    setPitchMemoryStatus('Trial stopped.');
+    setPitchMemoryStatus(t('pitch-memory-stopped', 'Trial stopped.'));
 }
 
 function isPitchMemoryResponseVisible() {
@@ -2162,8 +2375,27 @@ function isPitchMemoryResponseVisible() {
 function renderPitchMemoryResult(result) {
     getOutput('pitch-memory-result').textContent =
         result.method === 'microphone'
-            ? `Target ${formatPitchAndCents(result.targetFrequency)}; response ${formatPitchAndCents(result.responseFrequency)}; octave-adjusted ${formatPitchAndCents(result.scoredResponseFrequency)}; error ${signed(result.errorCents, 1)} cents.`
-            : `Target ${formatPitchAndCents(result.targetFrequency)}; response ${formatPitchAndCents(result.responseFrequency)}; error ${signed(result.errorCents, 1)} cents.`;
+            ? t(
+                  'pitch-memory-microphone-result',
+                  {
+                      target: formatPitchAndCents(result.targetFrequency),
+                      response: formatPitchAndCents(result.responseFrequency),
+                      adjusted: formatPitchAndCents(
+                          result.scoredResponseFrequency
+                      ),
+                      error: signed(result.errorCents, 1),
+                  },
+                  'Target {target}; response {response}; octave-adjusted {adjusted}; error {error} cents.'
+              )
+            : t(
+                  'pitch-memory-result',
+                  {
+                      target: formatPitchAndCents(result.targetFrequency),
+                      response: formatPitchAndCents(result.responseFrequency),
+                      error: signed(result.errorCents, 1),
+                  },
+                  'Target {target}; response {response}; error {error} cents.'
+              );
     showPitchMemoryPitchMarkers(result);
     getInput('pitch-memory-pitch').disabled = true;
     getAction('pitch-memory-response-play').disabled = true;
@@ -2226,15 +2458,23 @@ function createMatchTargetAnswerRow(answer, index) {
     playButton.type = 'button';
     playButton.className = 'icon-button answer-play';
     playButton.dataset.action = 'match-target-answer-play';
-    playButton.setAttribute('aria-label', `Play answer ${index + 1}`);
-    playButton.title = `Play answer ${index + 1}`;
+    playButton.title = t(
+        'match-target-play-answer',
+        { number: index + 1 },
+        'Play answer {number}'
+    );
+    playButton.setAttribute('aria-label', playButton.title);
     playButton.textContent = '▶';
 
     const chooseButton = document.createElement('button');
     chooseButton.type = 'button';
     chooseButton.className = 'answer-option answer-select';
     chooseButton.dataset.action = 'match-target-answer-select';
-    chooseButton.textContent = `Choose #${index + 1}`;
+    chooseButton.textContent = t(
+        'match-target-choose-answer',
+        { number: index + 1 },
+        'Choose #{number}'
+    );
     chooseButton.disabled = matchTarget.committed || !answer.played;
     buttons.append(playButton, chooseButton);
     row.append(buttons);
@@ -2258,8 +2498,14 @@ function createMatchTargetAnswerRow(answer, index) {
     }
     details.append(
         document.createTextNode(
-            `${answer.frequency.toFixed(3)} Hz, ` +
-                `${signed(answer.cents, 2)} cents`
+            t(
+                'match-target-details',
+                {
+                    frequency: answer.frequency.toFixed(3),
+                    cents: signed(answer.cents, 2),
+                },
+                '{frequency} Hz, {cents} cents'
+            )
         )
     );
     row.append(details);
@@ -2312,12 +2558,16 @@ function renderIntervalAnswers(selected = null, enabled = false) {
                       interval.trial.rootMidi +
                           interval.trial.direction * answer.semitones
                   )
-                : answer.name;
+                : music.intervalName(answer);
         button.setAttribute(
             'aria-label',
             interval.trial.mode === 'construction'
-                ? `Choose ${button.textContent}`
-                : answer.name
+                ? t(
+                      'interval-construction-choose',
+                      { note: button.textContent },
+                      'Choose {note}'
+                  )
+                : button.textContent
         );
         button.disabled = interval.trial?.committed || !enabled;
         setAnswerOptionState(
@@ -2331,19 +2581,39 @@ function renderIntervalAnswers(selected = null, enabled = false) {
 
     if (interval.trial?.mode === 'construction') {
         const prompt = getOutput('interval-construction-prompt');
-        const intervalName = music.INTERVALS.find(
-            ({ semitones }) => semitones === interval.trial.semitones
-        ).name;
-        const direction =
+        const intervalName = music.intervalName(
+            music.INTERVALS.find(
+                ({ semitones }) => semitones === interval.trial.semitones
+            )
+        );
+        const build =
             interval.trial.semitones === 0
-                ? ''
-                : ` ${interval.trial.direction > 0 ? 'ascending' : 'descending'}`;
+                ? t(
+                      'interval-construction-build-unison',
+                      { interval: intervalName },
+                      'Build: {interval}.'
+                  )
+                : interval.trial.direction > 0
+                  ? t(
+                        'interval-construction-build-ascending',
+                        { interval: intervalName },
+                        'Build: {interval} ascending.'
+                    )
+                  : t(
+                        'interval-construction-build-descending',
+                        { interval: intervalName },
+                        'Build: {interval} descending.'
+                    );
         prompt.replaceChildren(
             document.createTextNode(
-                `Start: ${music.noteNameFromMidi(interval.trial.rootMidi)}.`
+                t(
+                    'interval-construction-start',
+                    { note: music.noteNameFromMidi(interval.trial.rootMidi) },
+                    'Start: {note}.'
+                )
             ),
             document.createElement('br'),
-            document.createTextNode(`Build: ${intervalName}${direction}.`)
+            document.createTextNode(build)
         );
     }
     document
@@ -2357,7 +2627,7 @@ function renderChordAnswers(selected = null, answersEnabled = false) {
         button.type = 'button';
         button.className = 'answer-option';
         button.dataset.chordQualityAnswer = quality;
-        button.textContent = quality[0].toUpperCase() + quality.slice(1);
+        button.textContent = music.chordQualityName(quality);
         button.disabled = chord.committed || !answersEnabled;
         setAnswerOptionState(button, quality, selected, chord.quality);
         return button;
@@ -2374,14 +2644,19 @@ function renderTunerInstruments(instruments) {
     const select = getSetting('tuner-tuning-instrument');
 
     const emptyOption = document.createElement('option');
-    emptyOption.type = 'option';
-    emptyOption.textContent = 'none';
+    emptyOption.value = '';
+    emptyOption.textContent = t('settings-value-instrument-none', 'none');
 
     select.replaceChildren(
         emptyOption,
         ...instruments
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((instrument) => new Option(instrument.name, instrument.name))
+            .map(
+                ({ name, id }) =>
+                    new Option(t(`settings-value-instrument-${id}`, name), name)
+            )
+            .sort((a, b) =>
+                a.text.localeCompare(b.text, document.documentElement.lang)
+            )
     );
 }
 
@@ -2390,11 +2665,19 @@ function renderTunerTunings(instrument) {
     select.replaceChildren();
     select.disabled = !instrument || instrument.tunings.length === 1;
     if (instrument) {
-        instrument.tunings.forEach(([name]) => {
-            select.add(new Option(name, name));
+        instrument.tunings.forEach(([id]) => {
+            const name = music.TUNER_TUNING_NAMES[id];
+            select.add(
+                new Option(t(`settings-value-tuning-${id}`, name), name)
+            );
         });
     } else {
-        select.add(new Option('select an instrument', ''));
+        select.add(
+            new Option(
+                t('tuner-tuning-select-instrument', 'select an instrument'),
+                ''
+            )
+        );
     }
 }
 
@@ -2418,7 +2701,11 @@ function renderTunerStrings(notes = null, accidental = 'sharp', play) {
         button.textContent = noteName;
         button.setAttribute(
             'aria-label',
-            `String ${notes.length - index}: ${noteName}`
+            t(
+                'tuner-tuning-string',
+                { number: notes.length - index, note: noteName },
+                'String {number}: {note}'
+            )
         );
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => play(midi, button));
@@ -2449,7 +2736,10 @@ function renderTunerReset(status) {
         getOutput('tuner-tuning-closest').textContent = '--';
         getOutput('tuner-tuning-target').textContent = '-- Hz';
     }
-    getOutput('tuner-tuning-detected').textContent = '-- Hz detected';
+    getOutput('tuner-tuning-detected').textContent = t(
+        'tuner-tuning-no-pitch',
+        '-- Hz detected'
+    );
     getOutput('tuner-tuning-cents').textContent = '--';
     getOutput('tuner-tuning-needle').classList.remove(
         'is-visible',
@@ -2518,7 +2808,10 @@ function renderTunerHistory(time = performance.now()) {
     const plotHeight = height - plotTop * 2;
     canvas.setAttribute(
         'aria-label',
-        'Detected pitch history over the last eight seconds'
+        t(
+            'tuner-tuning-history',
+            'Detected pitch history over the last eight seconds'
+        )
     );
     const yForMidi = (midi) =>
         plotTop + (1 - (midi - minimumMidi) / midiRange) * plotHeight;
@@ -2594,10 +2887,17 @@ function renderTunerDetection({ cents, frequency, nearest }) {
         tunerTargetMidi === null
             ? ''
             : `${music.nearestNoteFromFrequency(frequency, engine.referenceFrequency).noteName} · `;
-    getOutput('tuner-tuning-detected').textContent =
-        `${detectedNote}${frequency.toFixed(3)} Hz detected`;
+    getOutput('tuner-tuning-detected').textContent = t(
+        'tuner-tuning-detected',
+        { note: detectedNote, frequency: frequency.toFixed(3) },
+        '{note}{frequency} Hz detected'
+    );
 
-    getOutput('tuner-tuning-cents').textContent = `${signed(cents, 1)} cents`;
+    getOutput('tuner-tuning-cents').textContent = t(
+        'tuner-tuning-cents',
+        { cents: signed(cents, 1) },
+        '{cents} cents'
+    );
 
     const inTune = Math.abs(cents) <= 3;
 
@@ -2630,7 +2930,16 @@ function midiTrackLabel(track) {
             }) !== 0
     );
     return distinctInstruments.length
-        ? `${track.name} (${distinctInstruments.join(', ')})`
+        ? t(
+              'midi-track-instruments',
+              {
+                  name: track.name,
+                  instruments: distinctInstruments.join(
+                      t('midi-instrument-separator', ', ')
+                  ),
+              },
+              '{name} ({instruments})'
+          )
         : track.name;
 }
 
@@ -2961,8 +3270,7 @@ function createMidiPianoRollNote(segment) {
     const noteLabel = track.channels.every(
         (channel) => channel === music.MIDI_PERCUSSION_CHANNEL
     )
-        ? (notation.MIDI_PERCUSSION_NOTATION[segment.midi]?.name ??
-          'Percussion')
+        ? notation.percussionName(segment.midi)
         : music.noteNameFromMidi(segment.midi, 'sharp');
     bar.title = `${midiTrackLabel(track)}: ${noteLabel}`;
     return bar;
@@ -3305,7 +3613,10 @@ function createMidiPianoRollKeyboard(minimumNote, maximumNote, pitchLayout) {
         key.type = 'button';
         key.dataset.midiPianoRollKey = String(midi);
         key.title = music.noteNameFromMidi(midi, 'sharp');
-        key.setAttribute('aria-label', `Play ${key.title}`);
+        key.setAttribute(
+            'aria-label',
+            t('midi-play-key', { key: key.title }, 'Play {key}')
+        );
         midiPlayer.pianoRollKeyElements.set(midi, key);
         key.addEventListener('keydown', (event) => {
             if (!event.repeat && ['Enter', ' '].includes(event.key)) {
@@ -3362,7 +3673,10 @@ function createMidiPianoRollKeyboard(minimumNote, maximumNote, pitchLayout) {
 function createMidiPianoRollLegend() {
     const legend = document.createElement('ul');
     legend.className = 'midi-piano-roll-legend';
-    legend.setAttribute('aria-label', 'Instrument colors');
+    legend.setAttribute(
+        'aria-label',
+        t('midi-instrument-colors', 'Instrument colors')
+    );
 
     for (const track of midiPlayer.tracks) {
         const item = document.createElement('li');
@@ -3393,11 +3707,18 @@ function createMidiPianoRollLegend() {
         swatch.style.setProperty('--midi-track-color', track.color);
         swatch.setAttribute('aria-hidden', 'true');
         instrument.className = 'midi-piano-roll-instrument';
-        instrument.title = `Choose an instrument for ${track.name}`;
+        instrument.title = t(
+            'midi-choose-instrument',
+            { name: track.name },
+            'Choose an instrument for {name}'
+        );
         label.className = 'midi-piano-roll-legend-label';
         label.textContent = midiTrackLabel(track);
         select.className = 'midi-piano-roll-instrument-select';
-        select.setAttribute('aria-label', `Instrument for ${track.name}`);
+        select.setAttribute(
+            'aria-label',
+            t('midi-instrument', { name: track.name }, 'Instrument for {name}')
+        );
         select.addEventListener('change', () => {
             changeMidiTrackInstrument(track, select.value);
         });
@@ -3478,7 +3799,15 @@ function renderMidiPianoRoll() {
     stage.setAttribute('role', 'group');
     stage.setAttribute(
         'aria-label',
-        `Interactive piano roll with notes moving ${vertical ? 'from bottom to top' : 'from right to left'}`
+        vertical
+            ? t(
+                  'midi-piano-roll-vertical',
+                  'Interactive piano roll with notes moving from bottom to top'
+              )
+            : t(
+                  'midi-piano-roll-horizontal',
+                  'Interactive piano roll with notes moving from right to left'
+              )
     );
     viewport.className = 'midi-piano-roll-viewport';
     if (!vertical) {
@@ -3607,11 +3936,25 @@ function renderRhythmSheet() {
         ),
     ]);
     const { units, denominator, compound } = rhythmSheet.meter;
+    const signature = rhythmSheet.signature;
+    const beat =
+        denominator === 2
+            ? t('notation-note-2', 'half')
+            : denominator === 8
+              ? t('notation-note-8', 'eighth')
+              : t('notation-note-4', 'quarter');
     document.getElementById('rhythm-sheet-meter-help').textContent = compound
-        ? `${rhythmSheet.signature}: BPM counts dotted-quarter beats; each beat has three eighth-note subdivisions (1 & a). A dotted quarter lasts three subdivisions, a quarter two, and an eighth one.`
-        : `${rhythmSheet.signature}: BPM counts ${denominator === 2 ? 'half' : denominator === 8 ? 'eighth' : 'quarter'} notes, with ${units} beats per bar.`;
-    document.getElementById('rhythm-sheet-count-label').textContent =
-        `Ready - durations in ${notation.sheetDurationUnit(rhythmSheet.meter)}`;
+        ? t(
+              'rhythm-sheet-meter-compound',
+              { signature },
+              '{signature}: BPM counts dotted-quarter beats; each beat has three eighth-note subdivisions (1 & a). A dotted quarter lasts three subdivisions, a quarter two, and an eighth one.'
+          )
+        : t(
+              'rhythm-sheet-meter-simple',
+              { signature, beat, units },
+              '{signature}: BPM counts {beat} notes, with {units} beats per bar.'
+          );
+    renderRhythmSheetStatus(t('rhythm-sheet-ready', 'Ready'));
 }
 
 function renderRhythmSheetPitch(frequency = null) {
@@ -3706,12 +4049,20 @@ function renderRhythmSheetPosition(position) {
     const { units } = rhythmSheet.meter;
     const label = document.getElementById('rhythm-sheet-count-label');
     if (position < -units) {
-        label.textContent = 'Get ready';
+        label.textContent = t('rhythm-sheet-get-ready', 'Get ready');
     } else if (position < 0) {
         const click = clamp(units + 1 + Math.floor(position), 1, units);
-        label.textContent = `Count-in ${click} / ${units}`;
+        label.textContent = t(
+            'rhythm-sheet-count-in',
+            { beat: click, total: units },
+            'Count-in {beat} / {total}'
+        );
     } else {
-        label.textContent = `Play - durations in ${notation.sheetDurationUnit(rhythmSheet.meter)}`;
+        label.textContent = t(
+            'rhythm-sheet-play',
+            { unit: notation.sheetDurationUnit(rhythmSheet.meter) },
+            'Play - durations in {unit}'
+        );
     }
     positionSheetLane(rhythmSheet, RHYTHM_SHEET_SCORE_SELECTOR, position);
     const activeCount =

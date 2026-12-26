@@ -139,7 +139,9 @@ function selectedTunerInstrument() {
 
 function selectedTunerTuning(instrument = selectedTunerInstrument()) {
     const name = readSettingValue('tuner-tuning-tuning');
-    return instrument?.tunings.find(([tuning]) => tuning === name);
+    return instrument?.tunings.find(
+        ([id]) => music.TUNER_TUNING_NAMES[id] === name
+    );
 }
 
 function initializeTunerInstruments() {
@@ -615,7 +617,7 @@ function midiLibraryOptions() {
             value: file,
         })),
         ...[...localMidiFiles.keys()].map((name) => ({
-            label: `Custom (${name})`,
+            label: t('file-custom', { name }, 'Custom ({name})'),
             value: name,
         })),
     ];
@@ -1076,7 +1078,10 @@ async function changeMidiTrackInstrument(track, value) {
         updateMidiTrackLabels();
         syncMidiInstrumentSelections();
         setMidiPlayerStatus(
-            getErrorString(error, 'Unable to change the instrument.')
+            getErrorString(
+                error,
+                t('midi-instrument-error', 'Unable to change the instrument.')
+            )
         );
     } finally {
         if (resumeMidi) {
@@ -1256,7 +1261,9 @@ function readMidiVariableLength(view, state, limit) {
 
     for (let index = 0; index < 4; index += 1) {
         if (state.offset >= limit) {
-            throw new Error('The MIDI file ended unexpectedly.');
+            throw new Error(
+                t('midi-unexpected-end', 'The MIDI file ended unexpectedly.')
+            );
         }
 
         const byte = view.getUint8(state.offset);
@@ -1268,7 +1275,12 @@ function readMidiVariableLength(view, state, limit) {
         }
     }
 
-    throw new Error('The MIDI file contains an invalid variable-length value.');
+    throw new Error(
+        t(
+            'midi-invalid-variable-length',
+            'The MIDI file contains an invalid variable-length value.'
+        )
+    );
 }
 
 function midiChunkName(view, offset) {
@@ -1284,12 +1296,16 @@ function parseMidiFile(arrayBuffer) {
     const view = new DataView(arrayBuffer);
 
     if (view.byteLength < 14 || midiChunkName(view, 0) !== 'MThd') {
-        throw new Error('Choose a Standard MIDI file.');
+        throw new Error(
+            t('midi-choose-standard-file', 'Choose a Standard MIDI file.')
+        );
     }
 
     const headerLength = view.getUint32(4);
     if (headerLength < 6 || 8 + headerLength > view.byteLength) {
-        throw new Error('The MIDI header is invalid.');
+        throw new Error(
+            t('midi-invalid-header', 'The MIDI header is invalid.')
+        );
     }
 
     const format = view.getUint16(8);
@@ -1297,19 +1313,27 @@ function parseMidiFile(arrayBuffer) {
     const division = view.getUint16(12);
 
     if (format > 1) {
-        throw new Error('MIDI format 2 is not supported.');
+        throw new Error(
+            t('midi-unsupported-format', 'MIDI format 2 is not supported.')
+        );
     }
     if ((division & 0x8000) !== 0) {
-        throw new Error('SMPTE-timed MIDI files are not supported.');
+        throw new Error(
+            t(
+                'midi-unsupported-timing',
+                'SMPTE-timed MIDI files are not supported.'
+            )
+        );
     }
     if (division === 0 || trackCount === 0) {
-        throw new Error('The MIDI file has no playable tracks.');
+        throw new Error(
+            t('midi-no-tracks', 'The MIDI file has no playable tracks.')
+        );
     }
 
     const channelEvents = [];
-    const trackNames = Array.from(
-        { length: trackCount },
-        (_, index) => `Track ${index + 1}`
+    const trackNames = Array.from({ length: trackCount }, (_, index) =>
+        t('midi-track', { number: index + 1 }, 'Track {number}')
     );
     const tempoEvents = [];
     const signatureEvents = [];
@@ -1321,13 +1345,17 @@ function parseMidiFile(arrayBuffer) {
             offset + 8 > view.byteLength ||
             midiChunkName(view, offset) !== 'MTrk'
         ) {
-            throw new Error('A MIDI track is missing or invalid.');
+            throw new Error(
+                t('midi-invalid-track', 'A MIDI track is missing or invalid.')
+            );
         }
 
         const trackLength = view.getUint32(offset + 4);
         const trackEnd = offset + 8 + trackLength;
         if (trackEnd > view.byteLength) {
-            throw new Error('A MIDI track is incomplete.');
+            throw new Error(
+                t('midi-incomplete-track', 'A MIDI track is incomplete.')
+            );
         }
 
         const state = { offset: offset + 8 };
@@ -1344,7 +1372,12 @@ function parseMidiFile(arrayBuffer) {
             let firstData = null;
             if (status < 0x80) {
                 if (runningStatus === null) {
-                    throw new Error('The MIDI running status is invalid.');
+                    throw new Error(
+                        t(
+                            'midi-invalid-running-status',
+                            'The MIDI running status is invalid.'
+                        )
+                    );
                 }
                 status = runningStatus;
                 firstData = view.getUint8(state.offset);
@@ -1356,14 +1389,24 @@ function parseMidiFile(arrayBuffer) {
             if (status === 0xff) {
                 runningStatus = null;
                 if (state.offset >= trackEnd) {
-                    throw new Error('A MIDI meta event is incomplete.');
+                    throw new Error(
+                        t(
+                            'midi-incomplete-meta-event',
+                            'A MIDI meta event is incomplete.'
+                        )
+                    );
                 }
                 const type = view.getUint8(state.offset);
                 state.offset += 1;
                 const length = readMidiVariableLength(view, state, trackEnd);
                 const eventEnd = state.offset + length;
                 if (eventEnd > trackEnd) {
-                    throw new Error('A MIDI meta event is incomplete.');
+                    throw new Error(
+                        t(
+                            'midi-incomplete-meta-event',
+                            'A MIDI meta event is incomplete.'
+                        )
+                    );
                 }
                 if (type === 0x03 && length > 0) {
                     const name = new TextDecoder()
@@ -1402,7 +1445,12 @@ function parseMidiFile(arrayBuffer) {
                 const length = readMidiVariableLength(view, state, trackEnd);
                 state.offset += length;
                 if (state.offset > trackEnd) {
-                    throw new Error('A MIDI system event is incomplete.');
+                    throw new Error(
+                        t(
+                            'midi-incomplete-system-event',
+                            'A MIDI system event is incomplete.'
+                        )
+                    );
                 }
                 continue;
             }
@@ -1422,7 +1470,12 @@ function parseMidiFile(arrayBuffer) {
                     : null;
 
             if (data1 === null || (dataLength === 2 && data2 === null)) {
-                throw new Error('A MIDI channel event is incomplete.');
+                throw new Error(
+                    t(
+                        'midi-incomplete-channel-event',
+                        'A MIDI channel event is incomplete.'
+                    )
+                );
             }
 
             if (
@@ -1533,7 +1586,9 @@ function parseMidiFile(arrayBuffer) {
     }
 
     if (!notes.length) {
-        throw new Error('The MIDI file contains no complete notes.');
+        throw new Error(
+            t('midi-no-notes', 'The MIDI file contains no complete notes.')
+        );
     }
 
     const tempoMapByTick = [{ tick: 0, microseconds: 500000 }];
@@ -1544,7 +1599,12 @@ function parseMidiFile(arrayBuffer) {
             left.eventIndex - right.eventIndex
     )) {
         if (event.microseconds <= 0) {
-            throw new Error('The MIDI file contains an invalid tempo.');
+            throw new Error(
+                t(
+                    'midi-invalid-tempo',
+                    'The MIDI file contains an invalid tempo.'
+                )
+            );
         }
         const previous = tempoMapByTick.at(-1);
         if (event.tick === previous.tick) {
@@ -1585,7 +1645,10 @@ function parseMidiFile(arrayBuffer) {
     )) {
         if (!event.numerator || !Number.isFinite(event.denominator)) {
             throw new Error(
-                'The MIDI file contains an invalid time signature.'
+                t(
+                    'midi-invalid-signature',
+                    'The MIDI file contains an invalid time signature.'
+                )
             );
         }
         const previous = signatureMapByTick.at(-1);
@@ -1835,13 +1898,20 @@ function midiPercussionScore(phrase, trackIndex, score) {
                 const percussionNotation = notation.MIDI_PERCUSSION_NOTATION[
                     note.midi
                 ] ?? {
-                    name: `Percussion ${note.midi}`,
+                    name: t(
+                        'midi-percussion',
+                        { note: note.midi },
+                        'Percussion {note}'
+                    ),
                     staffStep: 5,
                     voice: 'lower',
                 };
                 return {
                     ...note,
-                    percussionName: percussionNotation.name,
+                    percussionName: notation.percussionName(
+                        note.midi,
+                        percussionNotation.name
+                    ),
                     staffStep: percussionNotation.staffStep,
                     percussionNotehead: percussionNotation.notehead,
                     stemDirection:
@@ -1996,7 +2066,9 @@ function setMidiPlayer(parsed, fileName, source = null) {
         (parsed.tempoMicroseconds / 1000000) * (4 / parsed.denominator);
     const bpm = Math.round(60000000 / parsed.tempoMicroseconds);
     const tempoLabel =
-        parsed.tempoMap.length > 1 ? 'variable tempo' : `${bpm} BPM`;
+        parsed.tempoMap.length > 1
+            ? t('midi-variable-tempo', 'variable tempo')
+            : t('unit-bpm', { bpm }, '{bpm} BPM');
     const tracks = parsed.trackNames.flatMap((name, trackIndex) => {
         const phrase = notes.filter((note) => note.trackIndex === trackIndex);
         if (!phrase.length) {
@@ -2064,20 +2136,39 @@ function setMidiPlayer(parsed, fileName, source = null) {
             Number(left.scores.length === 0) - Number(right.scores.length === 0)
     );
     restoreMidiPianoRollTracks(tracks, source);
-    const summaryParts = [
-        `${tracks.length} track${tracks.length === 1 ? '' : 's'}`,
-        `${notes.length} note${notes.length === 1 ? '' : 's'}`,
-    ];
-    if (hasSignatureChanges) {
-        const meterChanges = signatureMap.length - 1;
-        summaryParts.push(
-            `${meterChanges} meter change${meterChanges === 1 ? '' : 's'}`
-        );
-    } else {
-        summaryParts.push(signature);
-    }
-    summaryParts.push(tempoLabel);
-    const summary = `${fileName}\n${summaryParts.join(', ')}`;
+    const trackCount = tracks.length;
+    const noteCount = notes.length;
+    const meterChanges = signatureMap.length - 1;
+    const meterLabel = hasSignatureChanges
+        ? t(
+              'midi-meter-changes',
+              { count: meterChanges },
+              { one: '{count} meter change', other: '{count} meter changes' }
+          )
+        : t('midi-meter', { signature }, '{signature}');
+    const summary = t(
+        'midi-summary',
+        {
+            fileName,
+            tracks: t(
+                'midi-track-count',
+                { count: trackCount },
+                { one: '{count} track', other: '{count} tracks' }
+            ),
+            notes: t(
+                'midi-note-count',
+                { count: noteCount },
+                {
+                    zero: 'No notes',
+                    one: '{count} note',
+                    other: '{count} notes',
+                }
+            ),
+            meter: meterLabel,
+            tempo: tempoLabel,
+        },
+        '{fileName}\n{tracks}, {notes}, {meter}, {tempo}'
+    );
 
     destroyMidiSheetViews();
     Object.assign(midiPlayer, {
@@ -2276,7 +2367,16 @@ function addSoundBank(soundBankManager, soundFontBuffer, soundFontId) {
                     error,
                     error?.message ?? String(error)
                 );
-                reject(new Error(message || `Unable to load ${soundFontId}.`));
+                reject(
+                    new Error(
+                        message ||
+                            t(
+                                'soundfont-file-load-error',
+                                { name: soundFontId },
+                                'Unable to load {name}.'
+                            )
+                    )
+                );
             }
         );
     });
@@ -2305,7 +2405,13 @@ async function loadSoundFontBuffer(soundFontId) {
         soundFontPath(soundFontId, soundFontExtension(soundFontId))
     );
     if (!response.ok) {
-        throw new Error(`Unable to load ${soundFontId}.`);
+        throw new Error(
+            t(
+                'soundfont-file-load-error',
+                { name: soundFontId },
+                'Unable to load {name}.'
+            )
+        );
     }
     return response.arrayBuffer();
 }
@@ -2364,10 +2470,20 @@ async function loadSoundFont() {
 
         const metadata = soundFontMetadata(soundFontBuffer);
         if (!metadata) {
-            throw new Error(`${name} is not a valid SoundFont.`);
+            throw new Error(
+                t(
+                    'soundfont-invalid',
+                    { name },
+                    '{name} is not a valid SoundFont.'
+                )
+            );
         }
         if (localSoundFont) {
-            localSoundFont.label = `Custom (${metadata.name ?? localSoundFont.file.name})`;
+            localSoundFont.label = t(
+                'file-custom',
+                { name: metadata.name ?? localSoundFont.file.name },
+                'Custom ({name})'
+            );
             setSharedSelectOption(
                 'shared-soundfont',
                 soundFontId,
@@ -2424,7 +2540,7 @@ async function loadLocalSoundFont(file, reportControl) {
     const previousLocalSoundFont = localSoundFonts.get(soundFontId);
     const soundFont = {
         file,
-        label: `Custom (${file.name})`,
+        label: t('file-custom', { name: file.name }, 'Custom ({name})'),
     };
     const resumePlayback = stopPlaybackForSoundFontChange();
     const finishLoading = beginPlaybackControlLoading();
@@ -2456,7 +2572,10 @@ async function loadLocalSoundFont(file, reportControl) {
         } catch {
             // Preserve the original SoundFont error below.
         }
-        const message = getErrorString(error, 'Unable to load the SoundFont.');
+        const message = getErrorString(
+            error,
+            t('soundfont-load-error', 'Unable to load the SoundFont.')
+        );
         renderSettingError(reportControl, message);
     } finally {
         await resumePlayback?.();
@@ -2523,7 +2642,10 @@ async function changeSoundFont(setting) {
         await reloadMidiSequence();
         saveMidiPianoRollState();
     } catch (error) {
-        const message = getErrorString(error, 'Unable to load the SoundFont.');
+        const message = getErrorString(
+            error,
+            t('soundfont-load-error', 'Unable to load the SoundFont.')
+        );
         renderSettingError(setting, message);
     } finally {
         await resumePlayback?.();
@@ -2693,7 +2815,10 @@ async function playMidi() {
         drawMidiPlayer();
     } catch (error) {
         setMidiPlayerStatus(
-            getErrorString(error, 'Unable to start MIDI playback.')
+            getErrorString(
+                error,
+                t('midi-playback-error', 'Unable to start MIDI playback.')
+            )
         );
     } finally {
         midiPlayer.loading = false;
@@ -2764,7 +2889,10 @@ async function loadMidiPlayer(file, source = null) {
     stopAllAudio();
     const loadRequest = ++midiPlayer.loadRequest;
     const finishLoading = beginPlaybackControlLoading();
-    setMidiPlayerStatus(`Loading ${file.name}...`, true);
+    setMidiPlayerStatus(
+        t('midi-loading', { name: file.name }, 'Loading {name}...'),
+        true
+    );
 
     try {
         const buffer = await file.arrayBuffer();
@@ -2777,7 +2905,7 @@ async function loadMidiPlayer(file, source = null) {
             setSharedSelectOption(
                 'shared-midi-library',
                 file.name,
-                `Custom (${file.name})`
+                t('file-custom', { name: file.name }, 'Custom ({name})')
             );
         }
         midiPlayer.buffer = buffer;
@@ -2803,7 +2931,10 @@ async function loadMidiPlayer(file, source = null) {
         updateMidiMode();
         updateMidiPlayerTransport();
         setMidiPlayerStatus(
-            getErrorString(error, 'Unable to read the MIDI file.')
+            getErrorString(
+                error,
+                t('midi-read-error', 'Unable to read the MIDI file.')
+            )
         );
     } finally {
         finishLoading();
@@ -2830,14 +2961,18 @@ async function loadIncludedMidi(filePath) {
                 await loadScript(midiFilePath(filePath, true));
                 const encoded = globalThis.midiData?.[assetName(filePath)];
                 if (!encoded) {
-                    throw new Error(`Unable to load ${name}.`);
+                    throw new Error(
+                        t('file-load-error', { name }, 'Unable to load {name}.')
+                    );
                 }
                 return base64ToArrayBuffer(encoded);
             }
 
             const response = await fetch(midiFilePath(filePath));
             if (!response.ok) {
-                throw new Error(`Unable to load ${name}.`);
+                throw new Error(
+                    t('file-load-error', { name }, 'Unable to load {name}.')
+                );
             }
             return response.arrayBuffer();
         },
@@ -2857,12 +2992,18 @@ async function loadDroppedFiles(dropZone, files) {
     if (!soundFontFile && !midiFile) {
         if (isMidi) {
             setMidiPlayerStatus(
-                'Drop a MIDI file (.mid or .midi) or SoundFont (.sf2 or .sf3).'
+                t(
+                    'midi-drop-file',
+                    'Drop a MIDI file (.mid or .midi) or SoundFont (.sf2 or .sf3).'
+                )
             );
         } else {
             renderSettingError(
                 soundFontControl,
-                'Drop a SoundFont file (.sf2 or .sf3).'
+                t(
+                    'soundfont-drop-file',
+                    'Drop a SoundFont file (.sf2 or .sf3).'
+                )
             );
         }
         return;
@@ -3416,7 +3557,7 @@ function playRhythmSheet(resumePosition = null) {
 
 function rhythmOffset(value) {
     const rounded = Math.round(value);
-    return `${rounded >= 0 ? '+' : ''}${rounded} ms`;
+    return t('unit-ms', { value: signed(rounded, 0) }, '{value} ms');
 }
 
 function updateRhythmHold(position, released = false) {
@@ -3476,7 +3617,10 @@ function pressRhythm(
         rhythmSheet.extra += 1;
         rhythmSheet.currentHold.spurious = true;
         showRhythmSheetResult(
-            'Spurious hold - follow the notes and leave rests silent.'
+            t(
+                'rhythm-sheet-spurious-hold',
+                'Spurious hold - follow the notes and leave rests silent.'
+            )
         );
         return;
     }
@@ -3485,7 +3629,14 @@ function pressRhythm(
     rhythmSheet.held = note;
     addRhythmSheetPitchSample(frequency);
     showRhythmSheetResult(
-        `Attack: ${rhythmOffset(note.attack)} - target ${music.noteNameFromMidi(note.midi, 'sharp')}.`
+        t(
+            'rhythm-sheet-attack',
+            {
+                attack: rhythmOffset(note.attack),
+                target: music.noteNameFromMidi(note.midi, 'sharp'),
+            },
+            'Attack: {attack} - target {target}.'
+        )
     );
 }
 
@@ -3511,12 +3662,20 @@ function releaseRhythm(input, inputTime = engine.audio.currentTime()) {
                 engine.frequencyFromMidi(note.midi)
             );
         }
-        const pitchResult =
-            note.pitchError === null
-                ? ''
-                : ` - Pitch: ${signed(note.pitchError, 0)} cents`;
+        const attack = rhythmOffset(note.attack);
+        const release = rhythmOffset(note.release);
         showRhythmSheetResult(
-            `Attack: ${rhythmOffset(note.attack)} - Release: ${rhythmOffset(note.release)}${pitchResult}`
+            note.pitchError === null
+                ? t(
+                      'rhythm-sheet-release',
+                      { attack, release },
+                      'Attack: {attack} - Release: {release}'
+                  )
+                : t(
+                      'rhythm-sheet-release-pitch',
+                      { attack, release, cents: signed(note.pitchError, 0) },
+                      'Attack: {attack} - Release: {release} - Pitch: {cents} cents'
+                  )
         );
     }
     rhythmSheet.input = null;
@@ -3560,7 +3719,7 @@ function finishRhythmSheet() {
         RHYTHM_SHEET_SCORE_SELECTOR,
         -units - RHYTHM_SHEET_COUNT_IN_LEAD_UNITS
     );
-    renderRhythmSheetStatus('Complete');
+    renderRhythmSheetStatus(t('rhythm-sheet-complete', 'Complete'));
 }
 
 function drawRhythmSheet() {
@@ -3596,7 +3755,11 @@ function stopRhythmSheet(preservePosition = false) {
     cancelAnimationFrame(rhythmSheet.frame);
     rhythmSheet.frame = null;
     if (wasActive || (wasPaused && !preservePosition)) {
-        renderRhythmSheetStatus(preservePosition ? 'Paused' : 'Stopped');
+        renderRhythmSheetStatus(
+            preservePosition
+                ? t('rhythm-sheet-paused', 'Paused')
+                : t('rhythm-sheet-stopped', 'Stopped')
+        );
     }
     rhythmSheet.active = false;
     rhythmSheet.paused = preservePosition;
@@ -3959,7 +4122,10 @@ async function playRhythm() {
     }
 
     if (soundFontPromise) {
-        renderRhythmSheetMessage('Loading sound font...', true);
+        renderRhythmSheetMessage(
+            t('rhythm-sheet-loading-soundfont', 'Loading sound font...'),
+            true
+        );
         await soundFontPromise;
         renderRhythmSheetMessageLoading(false);
         if (
@@ -4093,7 +4259,8 @@ function tapTempo() {
 
 // Initialization
 
-function initialize() {
+async function initialize() {
+    await initializeLanguage();
     initializeMidiState();
     initializePitchMemorySlider();
     initializeTooltips();
