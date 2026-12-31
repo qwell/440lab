@@ -15,9 +15,9 @@ function setReferenceFrequency(frequency) {
         : music.DEFAULT_A4_FREQUENCY;
 }
 
-function frequencyFromMidi(midi) {
+function frequencyFromMidi(midi, reference = getReferenceFrequency()) {
     return (
-        getReferenceFrequency() *
+        reference *
         2 ** ((midi - music.MIDI_NOTES.A4) / music.SEMITONES_PER_OCTAVE)
     );
 }
@@ -464,16 +464,10 @@ const audio = (() => {
         parameter.linearRampToValueAtTime(target, now + seconds);
     }
 
-    function createVoice(frequency, waveform, pan = 0) {
-        const audioContext = ensureContext();
-        const oscillator = audioContext.createOscillator();
+    function createVoiceOutput(audioContext, pan) {
         const gain = audioContext.createGain();
         const panner = audioContext.createStereoPanner?.() ?? null;
 
-        oscillator.type = waveform;
-        oscillator.frequency.value = frequency;
-
-        oscillator.connect(gain);
         if (panner) {
             panner.pan.value = clamp(pan, -1, 1);
             gain.connect(panner);
@@ -482,12 +476,19 @@ const audio = (() => {
             gain.connect(masterGain);
         }
 
-        return {
-            audioContext,
-            oscillator,
-            gain,
-            panner,
-        };
+        return { gain, panner };
+    }
+
+    function createVoice(frequency, timbre, pan = 0) {
+        const audioContext = ensureContext();
+        const oscillator = audioContext.createOscillator();
+        const { gain, panner } = createVoiceOutput(audioContext, pan);
+
+        oscillator.type = timbre;
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gain);
+
+        return { audioContext, oscillator, gain, panner };
     }
 
     function setVolume(volume) {
@@ -502,10 +503,13 @@ const audio = (() => {
         }
     }
 
-    function playContinuous(frequency, waveform, volume = 1) {
+    function playContinuous(frequency, timbre, volume = 1) {
+        if (timbre === 'piano') {
+            return playSynthesizedPiano(frequency, null, volume, 0, 0);
+        }
         const { audioContext, oscillator, gain, panner } = createVoice(
             frequency,
-            waveform
+            timbre
         );
 
         gain.gain.value = 0;
@@ -563,17 +567,146 @@ const audio = (() => {
         return voice;
     }
 
+    function trackVoice(continuous, onStop) {
+        const voices = continuous ? continuousVoices : transientVoices;
+        const voice = {
+            get active() {
+                return voices.has(voice);
+            },
+            stop() {
+                if (voice.active) {
+                    voice.release();
+                    onStop();
+                }
+            },
+            release() {
+                removePlaybackVoice(voices, voice);
+            },
+        };
+        addPlaybackVoice(voices, voice);
+        return voice;
+    }
+
+    function playSynthesizedPiano(
+        frequency,
+        durationSeconds,
+        volume,
+        delaySeconds,
+        pan
+    ) {
+        const audioContext = ensureContext();
+        const startTime = audioContext.currentTime + delaySeconds;
+        const releaseTime = startTime + (durationSeconds ?? 2);
+        const stopTime = releaseTime + 0.06;
+        const targetGain = VOICE_GAIN * 1.15 * clamp(volume, 0, 1);
+        const { gain, panner } = createVoiceOutput(audioContext, pan);
+
+        const filter = audioContext.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 0.7;
+        const initialCutoff = clamp(frequency * 7.5, 1800, 10000);
+        const sustainCutoff = clamp(frequency * 2.8, 900, 3600);
+        filter.frequency.setValueAtTime(initialCutoff, startTime);
+        filter.frequency.exponentialRampToValueAtTime(
+            sustainCutoff,
+            Math.max(startTime + 0.04, releaseTime)
+        );
+        filter.connect(gain);
+
+        const partials = [1, 0.44, 0.24, 0.12, 0.06, 0.03];
+        const nodes = [];
+        for (const [index, amplitude] of partials.entries()) {
+            const partialFrequency = frequency * (index + 1);
+            if (
+                index > 0 &&
+                partialFrequency >= audioContext.sampleRate * 0.45
+            ) {
+                break;
+            }
+            const oscillator = audioContext.createOscillator();
+            const partialGain = audioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(partialFrequency, startTime);
+            partialGain.gain.value = amplitude;
+            oscillator.connect(partialGain);
+            partialGain.connect(filter);
+            oscillator.start(startTime);
+            if (durationSeconds !== null) {
+                oscillator.stop(stopTime);
+            }
+            nodes.push({ oscillator, partialGain });
+        }
+
+        const settleTime =
+            startTime + Math.min(0.08, (releaseTime - startTime) * 0.25);
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(targetGain * 1.15, startTime + 0.008);
+        gain.gain.linearRampToValueAtTime(targetGain * 0.72, settleTime);
+        gain.gain.exponentialRampToValueAtTime(
+            Math.max(0.0001, targetGain * 0.12),
+            Math.max(settleTime + 0.02, releaseTime)
+        );
+        if (durationSeconds !== null) {
+            gain.gain.linearRampToValueAtTime(0, stopTime);
+        }
+
+        const voice = trackVoice(durationSeconds === null, () => {
+            const now = audioContext.currentTime;
+            cancelAndHold(gain.gain, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.02);
+            for (const { oscillator } of nodes) {
+                oscillator.stop(now + 0.025);
+            }
+        });
+        if (durationSeconds === null) {
+            voice.setFrequency = (nextFrequency) => {
+                for (const [index, { oscillator }] of nodes.entries()) {
+                    oscillator.frequency.setTargetAtTime(
+                        nextFrequency * (index + 1),
+                        audioContext.currentTime,
+                        0.006
+                    );
+                }
+            };
+        }
+        nodes[0].oscillator.addEventListener(
+            'ended',
+            () => {
+                voice.release();
+                for (const { oscillator, partialGain } of nodes) {
+                    oscillator.disconnect();
+                    partialGain.disconnect();
+                }
+                filter.disconnect();
+                gain.disconnect();
+                panner?.disconnect();
+            },
+            { once: true }
+        );
+        return voice;
+    }
+
     function playTransient(
         frequency,
-        waveform,
+        timbre,
         durationSeconds,
         volume = 1,
         delaySeconds = 0,
         pan = 0
     ) {
+        if (timbre === 'piano') {
+            return playSynthesizedPiano(
+                frequency,
+                durationSeconds,
+                volume,
+                delaySeconds,
+                pan
+            );
+        }
+
         const { audioContext, oscillator, gain, panner } = createVoice(
             frequency,
-            waveform,
+            timbre,
             pan
         );
 
@@ -599,31 +732,16 @@ const audio = (() => {
         oscillator.start(startTime);
         oscillator.stop(releaseTime + 0.02);
 
-        let stopped = false;
-
-        const voice = {
-            stop() {
-                if (stopped) {
-                    return;
-                }
-
-                stopped = true;
-                removePlaybackVoice(transientVoices, voice);
-
-                const now = audioContext.currentTime;
-
-                gain.gain.cancelScheduledValues(now);
-                gain.gain.setValueAtTime(gain.gain.value, now);
-                gain.gain.linearRampToValueAtTime(0, now + 0.015);
-            },
-        };
-
-        addPlaybackVoice(transientVoices, voice);
+        const voice = trackVoice(false, () => {
+            const now = audioContext.currentTime;
+            cancelAndHold(gain.gain, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.015);
+        });
 
         oscillator.addEventListener(
             'ended',
             () => {
-                removePlaybackVoice(transientVoices, voice);
+                voice.release();
 
                 oscillator.disconnect();
                 gain.disconnect();
@@ -673,6 +791,7 @@ const audio = (() => {
         playTransient,
         setVolume,
         stopTransient,
+        trackVoice,
     };
 })();
 

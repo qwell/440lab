@@ -372,21 +372,24 @@ function playPitchPlacementTrial() {
     const { rootFrequency, correctTargetFrequency, mistuneCents } =
         pitchPlacement.trial;
 
-    const { waveform, duration } = practiceConfiguration().pitch.placement;
+    const { timbre, duration } = practiceConfiguration().pitch.placement;
 
     const targetFrequency = music.frequencyFromCents(
         correctTargetFrequency,
         mistuneCents
     );
 
-    engine.audio.playTransient(rootFrequency, waveform, duration);
-
-    engine.audio.playTransient(
-        targetFrequency,
-        waveform,
-        duration,
-        1,
-        duration + 0.1
+    playPracticeNotes(
+        [
+            { frequency: rootFrequency, duration },
+            {
+                frequency: targetFrequency,
+                stream: 1,
+                duration,
+                delaySeconds: duration + 0.1,
+            },
+        ],
+        timbre
     );
 }
 
@@ -455,12 +458,22 @@ const pitchMemory = {
     countdown: null,
     replayTimer: null,
     responseVoice: null,
-    responseMethod: 'oscillator',
+    responseMethod: 'tone',
 };
 const pitchMemoryDelayStateListeners = new Set();
 
 function isPitchMemoryDelayActive() {
     return engine.state.pitch.memory?.state === 'waiting';
+}
+
+function isPitchMemoryEncoding() {
+    const trial = engine.state.pitch.memory;
+    return (
+        trial?.state === 'ready' ||
+        (trial?.state === 'waiting' &&
+            (trial.type === 'interference' ||
+                Date.now() < trial.encodingEndsAt))
+    );
 }
 
 function addPitchMemoryDelayStateListener(listener) {
@@ -567,6 +580,11 @@ function initializePitchMemorySlider() {
 }
 
 function clearPitchMemoryTimers() {
+    if (pitchMemory.replayTimer !== null) {
+        clearTimeout(pitchMemory.replayTimer);
+        pitchMemory.replayTimer = null;
+    }
+
     if (pitchMemory.timer !== null) {
         clearTimeout(pitchMemory.timer);
         pitchMemory.timer = null;
@@ -698,7 +716,7 @@ function showPitchMemoryResponse() {
     const direction = random() < 0.5 ? -1 : 1;
     const offset = direction * (300 + random() * 900);
 
-    pitchMemory.responseMethod = 'oscillator';
+    pitchMemory.responseMethod = 'tone';
     pitchMemoryMicrophoneInput.detectedFrequency = null;
     pitchMemoryMicrophoneInput.detectedFrequencies = [];
     const sliderValue = clamp(
@@ -757,7 +775,6 @@ function updatePitchMemoryCountdown() {
 }
 
 function schedulePitchMemoryResponse() {
-    clearPitchMemoryTimers();
     updatePitchMemoryCountdown();
 
     if (
@@ -779,32 +796,27 @@ function schedulePitchMemoryResponse() {
     );
 }
 
-function playInterferenceSequence(random, count) {
+function pitchMemoryInterferenceNotes(random, count, targetFrequency) {
+    const notes = [{ frequency: targetFrequency, duration: 1.2, volume: 0.8 }];
     for (let index = 0; index < count; index += 1) {
         let frequency = randomPitchMemoryFrequency(random);
 
-        while (
-            Math.abs(
-                music.centsBetween(
-                    frequency,
-                    engine.state.pitch.memory.targetFrequency
-                )
-            ) < 200
-        ) {
+        while (Math.abs(music.centsBetween(frequency, targetFrequency)) < 200) {
             frequency = randomPitchMemoryFrequency(random);
         }
 
-        engine.audio.playTransient(
+        notes.push({
             frequency,
-            'sine',
-            0.12,
-            0.7,
-            1.45 + index * 0.18
-        );
+            duration: 0.12,
+            stream: index + 1,
+            volume: 0.7,
+            delaySeconds: 1.45 + index * 0.18,
+        });
     }
+    return notes;
 }
 
-function playNovelPitchMemoryMelody(random, startingFrequency) {
+function pitchMemoryMelodyNotes(random, startingFrequency) {
     const intervals = [0];
     let semitones = 0;
 
@@ -816,15 +828,13 @@ function playNovelPitchMemoryMelody(random, startingFrequency) {
         intervals.push(semitones);
     }
 
-    intervals.forEach((interval, index) => {
-        engine.audio.playTransient(
+    return intervals.map((interval, index) => ({
+        frequency:
             startingFrequency * 2 ** (interval / music.SEMITONES_PER_OCTAVE),
-            'sine',
-            0.3,
-            0.75,
-            index * 0.38
-        );
-    });
+        duration: 0.3,
+        volume: 0.75,
+        delaySeconds: index * 0.38,
+    }));
 }
 
 function playPitchMemoryStimulus() {
@@ -838,72 +848,52 @@ function playPitchMemoryStimulus() {
         return;
     }
 
+    clearPitchMemoryTimers();
     engine.audio.stopTransient();
 
-    const random = seededRandom(engine.state.pitch.memory.seed);
-    const startedAt = Date.now();
-    const conditionValue = Number.parseInt(
-        engine.state.pitch.memory.condition,
-        10
-    );
-    const sequenceSeconds = 1.45 + conditionValue * 0.18;
-
-    engine.state.pitch.memory.state = 'waiting';
+    const trial = engine.state.pitch.memory;
+    const random = seededRandom(trial.seed);
+    const conditionValue = Number.parseInt(trial.condition, 10);
+    trial.state = 'ready';
     notifyPitchMemoryDelayStateChange();
-    engine.state.pitch.memory.encodedAt = startedAt;
-    engine.state.pitch.memory.encodingEndsAt =
-        startedAt + (engine.state.pitch.memory.type === 'novel' ? 3000 : 1200);
-    engine.state.pitch.memory.availableAt =
-        startedAt +
-        (engine.state.pitch.memory.type === 'novel'
-            ? conditionValue + 3
-            : sequenceSeconds) *
-            1000;
     setPitchMemoryStopEnabled(true);
 
     // Consume the value originally used to select targetFrequency.
     randomPitchMemoryFrequency(random);
 
-    if (engine.state.pitch.memory.type === 'novel') {
-        playNovelPitchMemoryMelody(
-            random,
-            engine.state.pitch.memory.targetFrequency
-        );
-    } else {
-        engine.audio.playTransient(
-            engine.state.pitch.memory.targetFrequency,
-            'sine',
-            1.2,
-            0.8
-        );
-        playInterferenceSequence(random, conditionValue);
-    }
+    const novel = trial.type === 'novel';
+    const notes = novel
+        ? pitchMemoryMelodyNotes(random, trial.targetFrequency)
+        : pitchMemoryInterferenceNotes(
+              random,
+              conditionValue,
+              trial.targetFrequency
+          );
+    const playbackSeconds = novel ? 3 : 1.45 + conditionValue * 0.18;
 
-    const trialSeed = engine.state.pitch.memory.seed;
-    const playbackSeconds =
-        engine.state.pitch.memory.type === 'novel'
-            ? 3
-            : Math.max(1.2, 1.45 + conditionValue * 0.18);
+    playPracticeNotes(notes, trial.timbre, () => {
+        const startedAt = Date.now();
+        trial.state = 'waiting';
+        notifyPitchMemoryDelayStateChange();
+        trial.encodedAt = startedAt;
+        trial.encodingEndsAt = startedAt + (novel ? 3000 : 1200);
+        trial.availableAt =
+            startedAt + (playbackSeconds + (novel ? conditionValue : 0)) * 1000;
+        pitchMemory.replayTimer = window.setTimeout(() => {
+            pitchMemory.replayTimer = null;
+            if (engine.state.pitch.memory !== trial) {
+                return;
+            }
 
-    if (pitchMemory.replayTimer !== null) {
-        clearTimeout(pitchMemory.replayTimer);
-    }
+            trial.stimulusPlayed = true;
+            setPitchMemoryReplayEnabled(false);
+            setPitchMemoryStopEnabled(false);
+            savePitchMemoryState();
+        }, playbackSeconds * 1000);
 
-    pitchMemory.replayTimer = window.setTimeout(() => {
-        pitchMemory.replayTimer = null;
-
-        if (engine.state.pitch.memory?.seed !== trialSeed) {
-            return;
-        }
-
-        engine.state.pitch.memory.stimulusPlayed = true;
-        setPitchMemoryReplayEnabled(false);
-        setPitchMemoryStopEnabled(false);
         savePitchMemoryState();
-    }, playbackSeconds * 1000);
-
-    savePitchMemoryState();
-    schedulePitchMemoryResponse();
+        schedulePitchMemoryResponse();
+    });
 }
 
 function newPitchMemoryTrial() {
@@ -918,22 +908,16 @@ function newPitchMemoryTrial() {
     const random = seededRandom(seed);
     const distractors = configuration.distractors;
     const delaySeconds = configuration.delay;
-    const sequenceSeconds = 1.45 + distractors * 0.18;
-
     engine.state.pitch.memory = {
         type,
+        timbre: configuration.timbre,
         condition:
             type === 'novel'
                 ? `${delaySeconds}s delay`
                 : `${distractors} distractors`,
         targetFrequency: randomPitchMemoryFrequency(random),
         seed,
-        encodedAt: Date.now(),
-        encodingEndsAt: Date.now() + (type === 'novel' ? 3000 : 1200),
-        availableAt:
-            Date.now() +
-            (type === 'novel' ? delaySeconds + 3 : sequenceSeconds) * 1000,
-        state: 'waiting',
+        state: 'ready',
         stimulusPlayed: false,
     };
     notifyPitchMemoryDelayStateChange();
@@ -946,11 +930,6 @@ function newPitchMemoryTrial() {
 function cancelPitchMemoryTrial(showStatus = true) {
     cancelPitchAdvance();
     clearPitchMemoryTimers();
-
-    if (pitchMemory.replayTimer !== null) {
-        clearTimeout(pitchMemory.replayTimer);
-        pitchMemory.replayTimer = null;
-    }
 
     stopPitchMemoryResponseTone();
     engine.audio.stopTransient();
@@ -968,11 +947,6 @@ function stopPitchMemoryAudio() {
     clearPitchMemoryTimers();
     engine.audio.stopTransient();
     stopPitchMemoryResponseTone();
-
-    if (pitchMemory.replayTimer !== null) {
-        clearTimeout(pitchMemory.replayTimer);
-        pitchMemory.replayTimer = null;
-    }
 
     if (
         engine.state.pitch.memory &&
@@ -995,11 +969,16 @@ function playPitchMemoryResponse() {
     }
 
     stopPitchMemoryResponseTone();
-    pitchMemory.responseMethod = 'oscillator';
-    pitchMemory.responseVoice = engine.audio.playContinuous(
-        getPitchMemoryResponseFrequency(),
-        'sine',
-        0.8
+    pitchMemory.responseMethod = 'tone';
+    pitchMemory.responseVoice = playPracticeNotes(
+        [
+            {
+                frequency: getPitchMemoryResponseFrequency(),
+                volume: 0.8,
+                onEnd: stopPitchMemoryResponseTone,
+            },
+        ],
+        engine.state.pitch.memory.timbre
     );
 }
 
@@ -1011,7 +990,7 @@ function updatePitchMemoryResponseTone() {
         Math.abs(music.centsBetween(responseFrequency, detectedFrequency)) <=
             PITCH_MEMORY_MICROPHONE_ADJUSTMENT_CENTS
             ? 'microphone'
-            : 'oscillator';
+            : 'tone';
     renderPitchMemoryResponsePitch(responseFrequency);
     pitchMemory.responseVoice?.setFrequency(responseFrequency);
 }
@@ -1054,7 +1033,7 @@ function submitPitchMemoryResponse() {
         absoluteErrorCents: Math.abs(errorCents),
         responseTimeMs:
             Date.now() - engine.state.pitch.memory.responseStartedAt,
-        waveform: 'sine',
+        timbre: engine.state.pitch.memory.timbre,
         seed: engine.state.pitch.memory.seed,
     };
 
@@ -1105,11 +1084,7 @@ function updatePitchMode() {
         return;
     }
 
-    if (
-        engine.state.pitch.memory?.state === 'waiting' &&
-        (engine.state.pitch.memory.type === 'interference' ||
-            Date.now() < engine.state.pitch.memory.encodingEndsAt)
-    ) {
+    if (isPitchMemoryEncoding()) {
         cancelPitchMemoryTrial();
     }
 
@@ -1129,7 +1104,7 @@ function restorePitchMemoryState() {
     if (
         !state ||
         !['novel', 'interference'].includes(state.type) ||
-        !['waiting', 'responding'].includes(state.state) ||
+        !['ready', 'waiting', 'responding'].includes(state.state) ||
         !Number.isFinite(state.targetFrequency) ||
         state.targetFrequency < minimumFrequency ||
         state.targetFrequency > maximumFrequency
@@ -1140,6 +1115,7 @@ function restorePitchMemoryState() {
         return;
     }
 
+    state.timbre ??= 'sine';
     const conditionValue = String(Number.parseInt(state.condition, 10));
     renderPitchMemoryStoredSettings(state.type, conditionValue);
 
@@ -1296,10 +1272,9 @@ function playMatchTargetAnswer(index) {
     answer.played = true;
     const configuration = practiceConfiguration().match.target;
 
-    engine.audio.playTransient(
-        answer.frequency,
-        configuration.waveform,
-        configuration.duration
+    playPracticeNotes(
+        [{ frequency: answer.frequency, duration: configuration.duration }],
+        configuration.timbre
     );
 
     if (matchTarget.committed) {
@@ -1352,10 +1327,9 @@ const matchIdentification = { trial: null };
 
 function playMatchIdentificationNote(midi) {
     const configuration = practiceConfiguration().match.identification;
-    engine.audio.playTransient(
-        engine.frequencyFromMidi(midi),
-        configuration.waveform,
-        configuration.duration
+    playPracticeNotes(
+        [{ midi, duration: configuration.duration }],
+        configuration.timbre
     );
 }
 
@@ -1550,20 +1524,14 @@ function playIntervalTrial() {
     const trial = interval.trial;
     const configuration = practiceConfiguration();
     const duration = configuration.interval.duration;
-    const waveform =
-        configuration.interval.waveform[configuration.modes.interval];
+    const timbre = configuration.interval.timbre[configuration.modes.interval];
 
-    engine.audio.playTransient(
-        engine.frequencyFromMidi(trial.rootMidi),
-        waveform,
-        duration
-    );
-    engine.audio.playTransient(
-        engine.frequencyFromMidi(trial.targetMidi),
-        waveform,
-        duration,
-        1,
-        duration + 0.15
+    playPracticeNotes(
+        [
+            { midi: trial.rootMidi, duration },
+            { midi: trial.targetMidi, duration, delaySeconds: duration + 0.15 },
+        ],
+        timbre
     );
 
     trial.played = true;
@@ -1665,7 +1633,7 @@ function playChordTrial() {
     cancelChordAdvance();
     stopAllAudio();
 
-    const { waveform, playback } = practiceConfiguration().chord.quality;
+    const { timbre, playback } = practiceConfiguration().chord.quality;
     const sequential = playback !== 'together';
     const intervals = [...music.CHORD_QUALITIES[chord.quality]];
 
@@ -1677,15 +1645,15 @@ function playChordTrial() {
         (semitones) => chord.rootMidi + semitones
     );
 
-    intervals.forEach((semitones, index) => {
-        engine.audio.playTransient(
-            engine.frequencyFromMidi(chord.rootMidi + semitones),
-            waveform,
-            sequential ? 0.7 : 1.2,
-            0.55,
-            sequential ? index * 0.35 : 0
-        );
-    });
+    playPracticeNotes(
+        chord.playedNotes.map((midi, index) => ({
+            midi,
+            duration: sequential ? 0.7 : 1.2,
+            volume: timbre === 'sine' || timbre === 'triangle' ? 0.55 : 0.65,
+            delaySeconds: sequential ? index * 0.35 : 0,
+        })),
+        timbre
+    );
 
     if (!chord.committed) {
         renderChordAnswers(null, true);

@@ -66,8 +66,6 @@ languages.get('zh-CN').messages = {
     'chord-quality-play': '播放和弦',
     'chord-quality-settings-playback-help':
         '“同时发声”会一起奏响所有和弦音；“上行分解”从低音到高音依次奏响；“下行分解”从高音到低音依次奏响。',
-    'chord-quality-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
     'chord-quality-stop': '停止和弦',
 
     'file-custom': '自定义（{name}）',
@@ -95,8 +93,6 @@ languages.get('zh-CN').messages = {
     'interval-construction-name': '音程构建',
     'interval-construction-settings-interval-set-help':
         '控制可出题的音程范围。音程构建模式始终提供全部 13 个目标音名选项。',
-    'interval-construction-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
     'interval-construction-start': '起始音：{note}。',
     'interval-guide':
         '音程表示两个音符之间的音高距离。1 个半音等于钢琴键盘上相邻两键（包含黑键）的距离。无论起始音在何处、向上还是向下移动，该半音数距离都保持不变。部分音高存在等音异名（例如 F♯ 与 G♭），在乐理记谱中具体使用哪一种写法由音程决定，尽管它们实际音响完全相同；三全音则两种写法皆可。',
@@ -127,8 +123,6 @@ languages.get('zh-CN').messages = {
     'interval-recognition-name': '音程识别',
     'interval-recognition-settings-interval-set-help':
         '控制出题与识别选项所包含的音程范围。',
-    'interval-recognition-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
     'interval-settings-adaptive-difficulty-help':
         '每作答 5 题后，若答对 4 题及以上则扩大音程集合；若答对 2 题及以下则缩小音程集合。',
     'interval-stop': '停止音程',
@@ -140,8 +134,6 @@ languages.get('zh-CN').messages = {
     'match-identification-new-and-play': '下一题并播放',
     'match-identification-note-name': '音名',
     'match-identification-play': '播放音符',
-    'match-identification-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
     'match-identification-stop': '停止音符',
     'match-name': '听音',
     'match-target-choose-answer': '选择 #{number}',
@@ -156,20 +148,17 @@ languages.get('zh-CN').messages = {
         '设置选项个数，其中有且仅有一个为所选的目标参考音。',
     'match-target-settings-range-help':
         '设置干扰选项与目标音高之间的最小和最大音分偏差。',
-    'match-target-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
 
     'microphone-denied': '麦克风权限被拒绝',
+    'microphone-disable': '关闭麦克风',
     'microphone-enable': '启用麦克风',
     'microphone-failed': '无法启动麦克风',
     'microphone-listening': '正在聆听...',
     'microphone-no-stable-pitch': '未检测到稳定音高',
     'microphone-not-found': '未找到麦克风设备',
-    'microphone-pause': '暂停麦克风',
     'microphone-paused': '麦克风已暂停',
     'microphone-requesting': '正在请求麦克风权限...',
     'microphone-retry': '重试麦克风权限',
-    'microphone-start': '开启麦克风',
     'microphone-unavailable': '无法使用麦克风',
 
     'midi-choose-file': '选择 MIDI 文件',
@@ -213,7 +202,7 @@ languages.get('zh-CN').messages = {
     'midi-play-key': '试听 {key}',
     'midi-playback-error': '无法开始 MIDI 播放。',
     'midi-playback-position': 'MIDI 播放进度',
-    'midi-preset': ' — 音色库 {bank}:{bankNumber}，音色号 {program}',
+    'midi-preset': ' - 音色库 {bank}:{bankNumber}，音色号 {program}',
     'midi-progress': '{current} / {total}',
     'midi-read-error': '无法读取该 MIDI 文件。',
     'midi-reset': '重置默认',
@@ -384,8 +373,6 @@ languages.get('zh-CN').messages = {
     'pitch-placement-settings-note-frequency': '基准音 ({frequency})',
     'pitch-placement-settings-range-help':
         '设置最小与最大失谐音分。每题会在此范围内随机偏低或偏高。',
-    'pitch-placement-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
     'pitch-placement-sharp': '偏高',
 
     'practice-not-configured': '练习尚未配置。',
@@ -508,6 +495,12 @@ languages.get('zh-CN').messages = {
     'settings-range': '偏差范围（音分）',
     'settings-recall-after': '回忆延迟',
     'settings-soundfont': 'SoundFont 音色库',
+    'settings-timbre': '音色',
+    'settings-timbre-help':
+        '选择一种波形或当前 SoundFont 音色库中的乐器。所有练习工具共用此设置。',
+    'settings-timbre-instruments': '乐器',
+    'settings-timbre-loading': '正在加载乐器…',
+    'settings-timbre-tones': '波形',
     'settings-time-signature': '拍号',
     'settings-time-signature-help':
         '设置每小节的拍数与律动分组方式，首拍带有重音。如 6/8 等复拍子每 3 个八分音符为一大拍。',
@@ -556,6 +549,9 @@ languages.get('zh-CN').messages = {
     'settings-value-playback-ascending': '上行分解',
     'settings-value-playback-descending': '下行分解',
     'settings-value-playback-together': '同时发声',
+    'settings-value-timbre-piano': '钢琴',
+    'settings-value-timbre-sine': '正弦波',
+    'settings-value-timbre-triangle': '三角波',
     'settings-value-time-signature-common': '4/4 - 𝄴 (常用拍)',
     'settings-value-time-signature-cut': '2/2 - 𝄵 (二二拍)',
     'settings-value-tuning-baritone': '男中音',
@@ -577,9 +573,6 @@ languages.get('zh-CN').messages = {
     'settings-value-tuning-tenor': '四弦高音',
     'settings-value-type-interference': '干扰音列',
     'settings-value-type-novel': '陌生旋律',
-    'settings-value-waveform-sine': '正弦波',
-    'settings-value-waveform-triangle': '三角波',
-    'settings-waveform': '音色 / 波形',
 
     'site-description':
         '免费在线调音器、节拍器、MIDI 播放器与可视化工具、节奏与识谱练习、参考音发生器，以及音高、音程与和弦练耳训练。',
@@ -604,23 +597,21 @@ languages.get('zh-CN').messages = {
 
     'tuner-name': '调音',
     'tuner-tuning-cents': '{cents} 音分',
-    'tuner-tuning-detected': '已检测：{note}{frequency} Hz',
+    'tuner-tuning-detected': '检测到 {frequency} Hz',
     'tuner-tuning-history': '最近 8 秒内检测到的音高历史曲线',
-    'tuner-tuning-initial-cents': '0 音分',
+    'tuner-tuning-initial-cents': '-- 音分',
     'tuner-tuning-instructions':
-        '播放指定音符或琴弦作为参考音，或开启麦克风实时识别音高，并与所选琴弦或最近音名对比。下方曲线图显示最近 8 秒内检测到的音高变化。',
+        '播放已知音符作为参考音，或开启麦克风实时识别音高，并与所选音符或最接近的音符对比。下方曲线图显示最近 8 秒内检测到的音高变化。',
     'tuner-tuning-no-pitch': '-- Hz（待检测）',
-    'tuner-tuning-play': '播放参考音',
-    'tuner-tuning-playing-string': '正在播放弦音参考 · {note}',
-    'tuner-tuning-select-instrument': '请先选择乐器',
+    'tuner-tuning-note': '音符：{note}',
+    'tuner-tuning-note-frequency': '{note}（{frequency} Hz）',
+    'tuner-tuning-notes': '参考音。点击音符即可开始或停止播放。',
+    'tuner-tuning-playing-reference': '正在播放参考音 · {status}',
+    'tuner-tuning-settings-instrument': '所选乐器',
+    'tuner-tuning-settings-selected-instrument': '所选乐器（{instrument}）',
+    'tuner-tuning-settings-timbre-help':
+        '选择“所选乐器”即可用正在调音的乐器播放参考音。切换乐器时，此选项会重置为正弦波，其他音色会保留。',
     'tuner-tuning-settings-tuning': '调弦',
-    'tuner-tuning-settings-waveform': '波形',
-    'tuner-tuning-settings-waveform-help':
-        '正弦波为纯音；三角波包含奇次谐波，音色更饱满。',
-    'tuner-tuning-stop': '停止参考音',
-    'tuner-tuning-string': '第 {number} 弦：{note}',
-    'tuner-tuning-strings':
-        '琴弦参考音（按弦序排列）。点击音符即可开始或停止播放。',
 
     'unit-bpm': '{bpm} BPM',
     'unit-cents': '音分',

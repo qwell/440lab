@@ -456,10 +456,10 @@
                             "Major, minor, diminished, and augmented chord-quality identification",
                             "Generated-tone absolute pitch-memory tests",
                             "Interference-resistant pitch-memory tests",
-                            "Oscillator and microphone pitch recall",
+                            "Adjustable tone and microphone pitch recall",
                             "Adjustable pitch ranges in cents",
                             "Adaptive interval recognition and construction",
-                            "Sine and triangle waveforms",
+                            "SoundFont instruments, sine, and triangle timbres",
                             "Persistent practice statistics",
                             "No account required",
                             "Ad-free",
@@ -523,6 +523,7 @@
                 />
             </symbol>
             <symbol id="microphone-off-icon" viewBox="0 0 640 640">
+                <!-- !Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc. -->
                 <path
                     d="M73 39.1C63.6 29.7 48.4 29.7 39.1 39.1C29.8 48.5 29.7 63.7 39 73.1L567 601.1C576.4 610.5 591.6 610.5 600.9 601.1C610.2 591.7 610.3 576.5 600.9 567.2L456.7 422.8C490.9 388.2 512 340.6 512 288L512 248C512 234.7 501.3 224 488 224C474.7 224 464 234.7 464 248L464 288C464 327.3 448.3 362.9 422.7 388.9L388.8 355C405.6 337.7 416 314 416 288L416 160C416 107 373 64 320 64C267 64 224 107 224 160L224 190.2L73 39.2zM371.3 473.1L329.9 431.7C326.6 431.9 323.4 432 320.1 432C240.6 432 176.1 367.5 176.1 288L176.1 277.8L132.5 234.2C129.7 238.1 128.1 242.9 128.1 248L128.1 288C128.1 385.9 201.4 466.7 296.1 478.5L296.1 528L248.1 528C234.8 528 224.1 538.7 224.1 552C224.1 565.3 234.8 576 248.1 576L392.1 576C405.4 576 416.1 565.3 416.1 552C416.1 538.7 405.4 528 392.1 528L344.1 528L344.1 478.5C353.4 477.3 362.5 475.5 371.4 473.1z"
                 />
@@ -919,136 +920,193 @@
                 <h2 data-i18n="tuner-name" class="sr-only">Tuning</h2>
                 <div data-mode-panel="tuning">
                     <h3 data-i18n="tuner-tuning-instructions" class="blurb">
-                        Play a known note or string as a reference, or use the
-                        microphone to identify a live pitch and compare it with
-                        the selected string or nearest note. The history graph
-                        shows the detected pitch over the last eight seconds.
+                        Play a known note as a reference, or use the microphone
+                        to identify a live pitch and compare it with the
+                        selected note or nearest note. The history graph shows
+                        the detected pitch over the last eight seconds.
                     </h3>
 
                     <div class="practice">
-                        <div class="practice-buttons">
-                            <button
-                                class="icon-button"
-                                data-action="tuner-tuning-play"
-                                type="button"
-                                data-i18n-aria-label="tuner-tuning-play"
-                                aria-label="Play reference tone"
-                                data-i18n-title="action-play"
-                                title="Play"
-                            >
-                                <span aria-hidden="true">▶</span>
-                            </button>
-
-                            <button
-                                class="icon-button"
-                                data-action="tuner-tuning-stop"
-                                type="button"
-                                data-i18n-aria-label="tuner-tuning-stop"
-                                aria-label="Stop reference tone"
-                                data-i18n-title="action-stop"
-                                title="Stop"
-                            >
-                                <span aria-hidden="true">■</span>
-                            </button>
-
-                            <button
-                                class="icon-button microphone-button"
-                                data-action="global-microphone-toggle"
-                                type="button"
-                                data-i18n-aria-label="microphone-enable"
-                                aria-label="Enable microphone"
-                                aria-pressed="false"
-                                data-i18n-title="microphone-enable"
-                                title="Enable microphone"
-                            >
-                                <svg
-                                    class="microphone-icon microphone-icon-on"
-                                    aria-hidden="true"
+                        <div class="practice-content-column-2 field-grid">
+                            <div class="field">
+                                <label
+                                    data-i18n="settings-instrument"
+                                    for="tuner-tuning-instrument"
+                                    >Instrument</label
                                 >
-                                    <use href="#microphone-on-icon"></use>
-                                </svg>
-
-                                <svg
-                                    class="microphone-icon microphone-icon-off"
-                                    aria-hidden="true"
+                                <div class="control-row">
+                                    <select
+                                        id="tuner-tuning-instrument"
+                                        data-setting="tuner-tuning-instrument"
+                                    >
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label
+                                    data-i18n="tuner-tuning-settings-tuning"
+                                    for="tuner-tuning-tuning"
+                                    >Tuning</label
                                 >
-                                    <use href="#microphone-off-icon"></use>
-                                </svg>
-                            </button>
+                                <div class="control-row">
+                                    <select
+                                        id="tuner-tuning-tuning"
+                                        data-setting="tuner-tuning-tuning"
+                                        disabled
+                                    ></select>
+                                </div>
+                            </div>
                         </div>
-                        <div class="practice-content-column-4">
-                            <div class="tuner-tuning-header">
+                        <div
+                            class="control-group tuner-tuning-notes"
+                            data-output="tuner-tuning-notes"
+                            role="group"
+                            data-i18n-aria-label="tuner-tuning-notes"
+                            aria-label="Reference notes. Press a note to start or stop."
+                        ></div>
+                        <div
+                            class="practice-content-column-4 tuner-tuning-display"
+                        >
+                            <div class="tuner-tuning-readout">
                                 <strong
-                                    class="tuner-tuning-note"
-                                    data-output="tuner-tuning-closest"
+                                    class="tuner-tuning-detected-note"
+                                    data-output="tuner-tuning-detected-note"
                                 >
                                     --
                                 </strong>
 
                                 <span
-                                    class="tuner-tuning-target-frequency"
-                                    data-output="tuner-tuning-target"
+                                    class="tuner-tuning-detected-frequency"
+                                    data-output="tuner-tuning-detected"
                                 >
-                                    -- Hz
+                                    -- Hz detected
+                                </span>
+                                <span
+                                    data-i18n="tuner-tuning-initial-cents"
+                                    class="tuner-tuning-cents"
+                                    data-output="tuner-tuning-cents"
+                                >
+                                    -- cents
                                 </span>
                             </div>
 
                             <div class="tuner-tuning-gauge">
-                                <div
-                                    class="tuner-tuning-scale"
-                                    aria-hidden="true"
-                                >
-                                    <span class="tuner-tuning-scale-left"
-                                        >-50</span
+                                <div class="tuner-tuning-scale">
+                                    <span aria-hidden="true">-50¢</span>
+                                    <button
+                                        class="microphone-button"
+                                        data-action="global-microphone-toggle"
+                                        type="button"
+                                        data-i18n-aria-label="microphone-enable"
+                                        aria-label="Enable microphone"
+                                        aria-pressed="false"
+                                        data-i18n-title="microphone-enable"
+                                        title="Enable microphone"
                                     >
-                                    <span
-                                        data-i18n="tuner-tuning-initial-cents"
-                                        class="tuner-tuning-scale-center"
-                                        >0 cents</span
-                                    >
-                                    <span class="tuner-tuning-scale-right"
-                                        >+50</span
-                                    >
+                                        <svg
+                                            class="microphone-icon microphone-icon-on"
+                                            aria-hidden="true"
+                                        >
+                                            <use
+                                                href="#microphone-on-icon"
+                                            ></use>
+                                        </svg>
+
+                                        <svg
+                                            class="microphone-icon microphone-icon-off"
+                                            aria-hidden="true"
+                                        >
+                                            <use
+                                                href="#microphone-off-icon"
+                                            ></use>
+                                        </svg>
+                                        <span
+                                            data-i18n="microphone-enable"
+                                            data-output="tuner-tuning-microphone-label"
+                                        >
+                                            Enable microphone
+                                        </span>
+                                    </button>
+                                    <span aria-hidden="true">+50¢</span>
                                 </div>
 
                                 <div class="indicator-track">
                                     <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 5%"
+                                    ></span>
+                                    <span
                                         class="tuner-tuning-tick"
                                         style="left: 10%"
+                                    ></span>
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 15%"
                                     ></span>
                                     <span
                                         class="tuner-tuning-tick"
                                         style="left: 20%"
                                     ></span>
                                     <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 25%"
+                                    ></span>
+                                    <span
                                         class="tuner-tuning-tick"
                                         style="left: 30%"
+                                    ></span>
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 35%"
                                     ></span>
                                     <span
                                         class="tuner-tuning-tick"
                                         style="left: 40%"
                                     ></span>
-
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 45%"
+                                    ></span>
                                     <span
                                         class="tuner-tuning-tick tuner-tuning-tick-center"
                                         style="left: 50%"
                                     ></span>
-
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 55%"
+                                    ></span>
                                     <span
                                         class="tuner-tuning-tick"
                                         style="left: 60%"
+                                    ></span>
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 65%"
                                     ></span>
                                     <span
                                         class="tuner-tuning-tick"
                                         style="left: 70%"
                                     ></span>
                                     <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 75%"
+                                    ></span>
+                                    <span
                                         class="tuner-tuning-tick"
                                         style="left: 80%"
                                     ></span>
                                     <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 85%"
+                                    ></span>
+                                    <span
                                         class="tuner-tuning-tick"
                                         style="left: 90%"
+                                    ></span>
+                                    <span
+                                        class="tuner-tuning-tick tuner-tuning-tick-minor"
+                                        style="left: 95%"
                                     ></span>
 
                                     <span
@@ -1057,41 +1115,15 @@
                                     ></span>
                                 </div>
                             </div>
-
-                            <div class="tuner-tuning-footer">
-                                <strong
-                                    class="tuner-tuning-cents"
-                                    data-output="tuner-tuning-cents"
-                                >
-                                    --
-                                </strong>
-
-                                <span
-                                    data-i18n="tuner-tuning-no-pitch"
-                                    class="tuner-tuning-detected-frequency"
-                                    data-output="tuner-tuning-detected"
-                                >
-                                    -- Hz detected
-                                </span>
-                            </div>
-
                             <div
                                 class="sr-only"
+                                data-i18n="microphone-paused"
                                 data-output="tuner-tuning-status"
                                 aria-live="polite"
                             >
-                                Microphone off
+                                Microphone paused
                             </div>
                         </div>
-
-                        <div
-                            class="practice-content-column-3 tuner-tuning-strings"
-                            data-output="tuner-tuning-strings"
-                            role="group"
-                            data-i18n-aria-label="tuner-tuning-strings"
-                            aria-label="String reference tones, highest string number first. Press a note to start or stop."
-                            hidden
-                        ></div>
 
                         <canvas
                             class="practice-content-column-4 tuner-tuning-history"
@@ -1107,37 +1139,14 @@
                             Settings
                         </h3>
                         <div class="field">
-                            <label
-                                data-i18n="settings-note-frequency"
-                                for="tuner-tuning-note"
-                            >
-                                Note (<span
-                                    data-i18n-arg="frequency"
-                                    data-output="tuner-tuning-note-frequency"
-                                ></span
-                                >)
-                            </label>
-
-                            <div class="control-row">
-                                <select
-                                    id="tuner-tuning-note"
-                                    data-setting="shared-note"
-                                    data-note="tuner-tuning"
-                                ></select>
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="tuner-tuning-waveform">
-                                <span data-i18n="tuner-tuning-settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="tuner-tuning-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="tuner-tuning-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="tuner-tuning-settings-timbre-help"
+                                    aria-label="Selected instrument plays the instrument you’re tuning. Changing instruments resets this option to sine. Other timbres stay selected."
                                 >
                                     ⓘ
                                 </span>
@@ -1145,55 +1154,69 @@
 
                             <div class="control-row">
                                 <select
-                                    id="tuner-tuning-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="tuner-tuning"
+                                    id="tuner-tuning-timbre"
+                                    data-setting="tuner-tuning-timbre"
+                                    data-timbre="tuner-tuning"
                                 >
                                     <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        data-i18n="tuner-tuning-settings-instrument"
+                                        value="instrument"
+                                        hidden
+                                        disabled
                                     >
-                                        triangle
+                                        selected instrument
                                     </option>
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                            selected
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
                         </div>
 
                         <div class="field">
                             <label
-                                data-i18n="settings-instrument"
-                                for="tuner-tuning-instrument"
-                                >Instrument</label
+                                data-i18n="settings-soundfont"
+                                for="tuner-tuning-soundfont"
+                                >SoundFont</label
                             >
                             <div class="control-row">
                                 <select
-                                    id="tuner-tuning-instrument"
-                                    data-setting="tuner-tuning-instrument"
-                                >
-                                    <option value=""></option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label
-                                data-i18n="tuner-tuning-settings-tuning"
-                                for="tuner-tuning-tuning"
-                                >Tuning</label
-                            >
-                            <div class="control-row">
-                                <select
-                                    id="tuner-tuning-tuning"
-                                    data-setting="tuner-tuning-tuning"
-                                    disabled
+                                    id="tuner-tuning-soundfont"
+                                    data-setting="shared-soundfont"
                                 ></select>
                             </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
                     </div>
                 </div>
@@ -2286,16 +2309,14 @@
                         </div>
 
                         <div class="field">
-                            <label for="pitch-placement-waveform">
-                                <span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="pitch-placement-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="pitch-placement-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                 >
                                     ⓘ
                                 </span>
@@ -2303,26 +2324,61 @@
 
                             <div class="control-row">
                                 <select
-                                    id="pitch-placement-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="pitch-placement"
+                                    id="pitch-placement-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="pitch-placement"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="pitch-placement-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="pitch-placement-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
 
                         <div class="field">
@@ -2748,6 +2804,79 @@
                             </div>
                         </div>
 
+                        <div class="field">
+                            <label for="pitch-memory-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="control-row">
+                                <select
+                                    id="pitch-memory-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="pitch-memory"
+                                >
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="pitch-memory-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="pitch-memory-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
+                        </div>
+
                         <div class="field" data-pitch-memory-type="novel">
                             <label for="pitch-memory-delay">
                                 <span data-i18n="settings-recall-after"
@@ -2961,16 +3090,14 @@
                         </div>
 
                         <div class="field">
-                            <label for="match-target-waveform">
-                                <span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="match-target-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="match-target-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                 >
                                     ⓘ
                                 </span>
@@ -2978,26 +3105,61 @@
 
                             <div class="control-row">
                                 <select
-                                    id="match-target-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="match-target"
+                                    id="match-target-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="match-target"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="match-target-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="match-target-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
 
                         <div class="field">
@@ -3270,39 +3432,73 @@
                             </div>
                         </div>
                         <div class="field">
-                            <label for="match-identification-waveform"
-                                ><span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="match-identification-timbre"
+                                ><span data-i18n="settings-timbre">Timbre</span>
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="match-identification-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                     >ⓘ</span
                                 >
                             </label>
                             <div class="control-row">
                                 <select
-                                    id="match-identification-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="match-identification"
+                                    id="match-identification-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="match-identification"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="match-identification-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="match-identification-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
                         <div class="field">
                             <label
@@ -3559,41 +3755,75 @@
                         </div>
 
                         <div class="field">
-                            <label for="interval-recognition-waveform">
-                                <span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="interval-recognition-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="interval-recognition-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                 >
                                     ⓘ
                                 </span>
                             </label>
                             <div class="control-row">
                                 <select
-                                    id="interval-recognition-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="interval-recognition"
+                                    id="interval-recognition-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="interval-recognition"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="interval-recognition-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="interval-recognition-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
 
                         <div class="field">
@@ -3850,41 +4080,75 @@
                         </div>
 
                         <div class="field">
-                            <label for="interval-construction-waveform">
-                                <span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="interval-construction-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="interval-construction-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                 >
                                     ⓘ
                                 </span>
                             </label>
                             <div class="control-row">
                                 <select
-                                    id="interval-construction-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="interval-construction"
+                                    id="interval-construction-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="interval-construction"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="interval-construction-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="interval-construction-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
 
                         <div class="field">
@@ -4148,16 +4412,14 @@
                             Settings
                         </h3>
                         <div class="field">
-                            <label for="chord-quality-waveform">
-                                <span data-i18n="settings-waveform"
-                                    >Wave type</span
-                                >
+                            <label for="chord-quality-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
 
                                 <span
                                     class="info-tip"
                                     tabindex="0"
-                                    data-i18n-aria-label="chord-quality-settings-waveform-help"
-                                    aria-label="Sine is a pure tone. Triangle adds odd harmonics and sounds richer."
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
                                 >
                                     ⓘ
                                 </span>
@@ -4165,25 +4427,61 @@
 
                             <div class="control-row">
                                 <select
-                                    id="chord-quality-waveform"
-                                    data-setting="shared-waveform"
-                                    data-waveform="chord-quality"
+                                    id="chord-quality-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="chord-quality"
                                 >
-                                    <option
-                                        data-i18n="settings-value-waveform-sine"
-                                        value="sine"
-                                        selected
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
                                     >
-                                        sine
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-waveform-triangle"
-                                        value="triangle"
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
                                     >
-                                        triangle
-                                    </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="chord-quality-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="chord-quality-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
                         </div>
 
                         <div class="field">

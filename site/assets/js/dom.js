@@ -76,8 +76,12 @@ function getNoteSetting(name) {
     return document.querySelector(`[data-note="${name}"]`);
 }
 
-function getWaveform(name) {
-    return document.querySelector(`[data-waveform="${name}"]`);
+function getTimbre(name) {
+    return document.querySelector(`[data-timbre="${name}"]`);
+}
+
+function getTunerNoteButtons() {
+    return getOutput('tuner-tuning-notes').querySelectorAll('button');
 }
 
 function readSettingValue(name) {
@@ -88,8 +92,8 @@ function readInputValue(name) {
     return getInput(name).value;
 }
 
-function readWaveformValue(name) {
-    return getWaveform(name).value;
+function readTimbreValue(name) {
+    return getTimbre(name).value;
 }
 
 function readNoteValue(name) {
@@ -273,7 +277,7 @@ function readPracticeConfiguration(modes) {
                 interval: Number(readSettingValue('pitch-placement-interval')),
                 range: readPracticeRange('pitch-placement', 10, 50),
                 rootMidi: Number(readNoteValue('pitch-placement')),
-                waveform: readWaveformValue('pitch-placement'),
+                timbre: readTimbreValue('pitch-placement'),
             },
             memory: {
                 delay: Number(readSettingValue('pitch-memory-delay')),
@@ -281,6 +285,7 @@ function readPracticeConfiguration(modes) {
                     readSettingValue('pitch-memory-distractors')
                 ),
                 responseCents: Number(readInputValue('pitch-memory-pitch')),
+                timbre: readTimbreValue('pitch-memory'),
                 type: readSettingValue('pitch-memory-type'),
             },
         },
@@ -290,12 +295,12 @@ function readPracticeConfiguration(modes) {
                 duration: readNumberSetting('match-target-duration', 1),
                 range: readPracticeRange('match-target', 10, 50),
                 targetMidi: Number(readNoteValue('match-target')),
-                waveform: readWaveformValue('match-target'),
+                timbre: readTimbreValue('match-target'),
             },
             identification: {
                 duration: readNumberSetting('match-identification-duration', 1),
                 octave: readSettingValue('match-identification-octave'),
-                waveform: readWaveformValue('match-identification'),
+                timbre: readTimbreValue('match-identification'),
             },
         },
         interval: {
@@ -303,15 +308,15 @@ function readPracticeConfiguration(modes) {
             duration: readNumberSetting('shared-interval-duration', 0.7),
             level: readSettingValue('shared-interval-set'),
             levels: readSettingOptions('shared-interval-set'),
-            waveform: {
-                construction: readWaveformValue('interval-construction'),
-                recognition: readWaveformValue('interval-recognition'),
+            timbre: {
+                construction: readTimbreValue('interval-construction'),
+                recognition: readTimbreValue('interval-recognition'),
             },
         },
         chord: {
             quality: {
                 playback: readSettingValue('chord-quality-playback'),
-                waveform: readWaveformValue('chord-quality'),
+                timbre: readTimbreValue('chord-quality'),
             },
         },
     };
@@ -617,15 +622,6 @@ function initializeEvents() {
         control.addEventListener('change', () => {
             updateNoteReadouts();
 
-            if (tunerTargetMidi !== null) {
-                stopTuner();
-                clearTunerTarget();
-            }
-
-            if (tunerVoice) {
-                tunerVoice.setFrequency(selectedNoteFrequency('tuner-tuning'));
-            }
-
             newPitchPlacementTrial();
             newMatchTrial();
         });
@@ -877,11 +873,8 @@ function initializeEvents() {
     );
     getSetting('tuner-tuning-tuning').addEventListener(
         'change',
-        updateTunerStrings
+        updateTunerNotes
     );
-
-    getAction('tuner-tuning-play').addEventListener('click', playTuner);
-    getAction('tuner-tuning-stop').addEventListener('click', stopTuner);
 
     for (const button of getActions('global-microphone-toggle')) {
         button.addEventListener('click', toggleGlobalMicrophone);
@@ -967,11 +960,14 @@ function initializeEvents() {
         stopAllAudio
     );
 
-    for (const control of getSettings([
-        'pitch-memory-type',
-        'pitch-memory-delay',
-        'pitch-memory-distractors',
-    ])) {
+    for (const control of [
+        ...getSettings([
+            'pitch-memory-type',
+            'pitch-memory-delay',
+            'pitch-memory-distractors',
+        ]),
+        getTimbre('pitch-memory'),
+    ]) {
         control.addEventListener('change', () => {
             if (engine.state.pitch.memory) {
                 cancelPitchMemoryTrial();
@@ -1023,8 +1019,8 @@ function initializeEvents() {
         button.addEventListener('click', stopAllActivity);
     }
 
-    for (const waveform of document.querySelectorAll('[data-waveform]')) {
-        waveform.addEventListener('change', stopAllAudio);
+    for (const timbre of document.querySelectorAll('[data-timbre]')) {
+        timbre.addEventListener('change', stopAllAudio);
     }
 
     document
@@ -1236,10 +1232,6 @@ window.addEventListener('beforeunload', () => {
     stopAllAudio();
     cancelAllAdvances();
     clearPitchMemoryTimers();
-
-    if (pitchMemory.replayTimer !== null) {
-        clearTimeout(pitchMemory.replayTimer);
-    }
 
     stopPitchMemoryResponseTone();
 

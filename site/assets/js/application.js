@@ -1,7 +1,7 @@
 'use strict';
 
 const MIDI_GENERATED_TONE_VOLUME = 0.08;
-const MIDI_PIANO_ROLL_PROGRAM = 0;
+const MIDI_PIANO_PROGRAM = 0;
 const MIDI_PIANO_ROLL_QUICK_DURATION_MS = 750;
 const MIDI_PIANO_ROLL_QUICK_PRESS_MS = 250;
 const MIDI_PIANO_ROLL_VELOCITY = 127;
@@ -26,20 +26,13 @@ const RHYTHM_SHEET_SIXTEENTH_PAIR_RATE = 0.7;
 const RHYTHM_SHEET_SIXTEENTH_PATTERN_RATE = 0.05;
 const RHYTHM_SHEET_SUSTAINED_PATTERN_RATE = 0.6;
 const RHYTHM_SHEET_TIE_RATE = 0.35;
+const SOUND_FONT_NOTE_VELOCITY = 104;
 const TUNER_ANALYSIS_INTERVAL_MS = 50;
 const TUNER_ANALYSIS_SAMPLE_STRIDE = 2;
 const TUNER_CENTS_SMOOTHING = 0.18;
 const TUNER_FREQUENCY_SAMPLE_LIMIT = 5;
 const TUNER_PLOT_SECONDS = 8;
 const TUNER_STABLE_FRAMES = 3;
-
-function tunerTargetNoteName() {
-    const instrument = selectedTunerInstrument();
-    const tuning = selectedTunerTuning(instrument);
-    const accidental = tuning?.[2] ?? 'sharp';
-
-    return music.noteNameFromMidi(tunerTargetMidi, accidental);
-}
 
 function selectedNoteFrequency(name) {
     return engine.frequencyFromMidi(Number(readNoteValue(name)));
@@ -56,7 +49,26 @@ function saveCurrentSettings() {
 }
 
 function restoreSettings() {
-    renderSettings(engine.loadSettings());
+    const settings = engine.loadSettings();
+    for (const select of document.querySelectorAll('[data-timbre]')) {
+        const value =
+            select.dataset.setting === 'shared-timbre'
+                ? settings.shared?.timbre
+                : settings.tuner?.['tuning-timbre'];
+        if (/^0:\d+:\d+:\d+$/u.test(value)) {
+            select
+                .querySelector(
+                    'optgroup[data-i18n-label="settings-timbre-instruments"]'
+                )
+                .append(
+                    new Option(
+                        t('settings-timbre-loading', 'loading instrument…'),
+                        value
+                    )
+                );
+        }
+    }
+    renderSettings(settings);
     saveCurrentSettings();
 }
 
@@ -76,6 +88,7 @@ function updateReferenceFrequency() {
     engine.setReferenceFrequency(
         readNumberSetting('global-reference-a4', music.DEFAULT_A4_FREQUENCY)
     );
+    updateTunerNoteTitles();
 }
 
 function updateVolume() {
@@ -115,13 +128,16 @@ function toggleGlobalMicrophone() {
 
 function resetForReferenceChange() {
     updateReferenceFrequency();
+    if (isPitchMemoryEncoding()) {
+        cancelPitchMemoryTrial();
+    }
     stopAllAudio();
     cancelPitchAdvance();
     cancelIntervalAdvance();
     resetTunerTracking(true);
     updateNoteReadouts();
-    if (tunerTargetMidi !== null) {
-        renderTunerString();
+    if (tunerMicrophoneInput.isActive()) {
+        resetTunerDetection(engine.MICROPHONE_MESSAGES.LISTENING);
     }
     newPitchPlacementTrial();
     newMatchTrial();
@@ -137,6 +153,15 @@ function selectedTunerInstrument() {
     );
 }
 
+function tunerInstrumentPatch(instrument) {
+    return {
+        program: instrument.program,
+        bankMSB: instrument.bankMSB ?? 0,
+        bankLSB: 0,
+        isDrum: false,
+    };
+}
+
 function selectedTunerTuning(instrument = selectedTunerInstrument()) {
     const name = readSettingValue('tuner-tuning-tuning');
     return instrument?.tunings.find(
@@ -148,74 +173,62 @@ function initializeTunerInstruments() {
     renderTunerInstruments(music.TUNER_INSTRUMENTS);
 }
 
-function updateTunerInstrument() {
-    renderTunerTunings(selectedTunerInstrument());
-    updateTunerStrings();
-}
-
-function clearTunerTarget() {
-    if (tunerTargetMidi === null) {
-        return;
-    }
-
-    tunerTargetMidi = null;
-    renderTunerTargetCleared();
-    resetTunerTracking(true);
-    tunerMicrophoneInput.lastValidTime = 0;
-    resetTunerDetection(
-        tunerMicrophoneInput.isActive()
-            ? engine.MICROPHONE_MESSAGES.LISTENING
-            : engine.MICROPHONE_MESSAGES.PAUSED
-    );
-}
-
-function updateTunerStrings() {
-    stopTuner();
-    clearTunerTarget();
+function updateTunerInstrument(event) {
     const instrument = selectedTunerInstrument();
-    if (!instrument) {
-        renderTunerStrings();
-        return;
+    const timbre = getTimbre('tuner-tuning');
+    if (event && timbre.value === 'instrument') {
+        timbre.value = 'sine';
     }
-    const [, notes, accidental = 'sharp'] = selectedTunerTuning(instrument);
-    renderTunerStrings(notes, accidental, playTunerString);
+    renderTunerTunings(instrument);
+    updateTunerNotes();
 }
 
-function playTunerString(midi, button) {
-    const wasPlaying = tunerVoice !== null && tunerTargetMidi === midi;
-    stopAllAudio();
-    if (tunerTargetMidi !== midi) {
-        tunerTargetMidi = midi;
-        renderTunerStringSelection(button);
+function updateTunerNotes() {
+    stopTuner();
+    if (tunerTargetMidi !== null) {
+        tunerTargetMidi = null;
+        resetTunerTracking(true);
+        tunerMicrophoneInput.lastValidTime = 0;
+        resetTunerDetection(
+            tunerMicrophoneInput.isActive()
+                ? engine.MICROPHONE_MESSAGES.LISTENING
+                : engine.MICROPHONE_MESSAGES.PAUSED
+        );
     }
+    const tuning = selectedTunerTuning();
+    const notes = tuning?.[1] ?? music.TUNER_REFERENCE_NOTES;
+    const accidental = tuning?.[2] ?? 'sharp';
+    renderTunerNotes(notes, accidental, playTunerNote);
+}
+
+function playTunerNote(midi) {
+    const target = selectedTunerInstrument() ? midi : null;
+    const wasPlaying = tunerPlayingMidi === midi;
+    stopAllAudio();
     if (wasPlaying) {
         return;
     }
-    tunerVoice = engine.audio.playContinuous(
-        engine.frequencyFromMidi(midi),
-        readWaveformValue('tuner-tuning')
+    tunerTargetMidi = target;
+    tunerPlayingMidi = midi;
+    tunerVoice = playPracticeNotes(
+        [{ midi, onEnd: stopTuner }],
+        readTimbreValue('tuner-tuning')
     );
-    renderTunerStringPlaying(button);
+    renderTunerNotePlaying(midi);
+    const status = tunerMicrophoneInput.isActive()
+        ? engine.MICROPHONE_MESSAGES.LISTENING
+        : engine.MICROPHONE_MESSAGES.PAUSED;
+    if (target === null) {
+        setTunerStatus(status);
+        return;
+    }
     resetTunerTracking(true);
     tunerMicrophoneInput.lastValidTime = 0;
-    resetTunerDetection(
-        tunerMicrophoneInput.isActive()
-            ? engine.MICROPHONE_MESSAGES.LISTENING
-            : engine.MICROPHONE_MESSAGES.PAUSED
-    );
+    resetTunerDetection(status);
 }
 
 let tunerVoice = null;
-
-function playTuner() {
-    stopAllAudio();
-    clearTunerTarget();
-
-    tunerVoice = engine.audio.playContinuous(
-        selectedNoteFrequency('tuner-tuning'),
-        readWaveformValue('tuner-tuning')
-    );
-}
+let tunerPlayingMidi = null;
 
 function stopTuner() {
     if (!tunerVoice) {
@@ -224,16 +237,15 @@ function stopTuner() {
 
     tunerVoice.stop();
     tunerVoice = null;
+    tunerPlayingMidi = null;
 
     renderTunerStopped();
 
-    if (tunerTargetMidi !== null) {
-        setTunerStatus(
-            tunerMicrophoneInput.isActive()
-                ? engine.MICROPHONE_MESSAGES.LISTENING
-                : engine.MICROPHONE_MESSAGES.PAUSED
-        );
-    }
+    setTunerStatus(
+        tunerMicrophoneInput.isActive()
+            ? engine.MICROPHONE_MESSAGES.LISTENING
+            : engine.MICROPHONE_MESSAGES.PAUSED
+    );
 }
 
 function stopAuxiliaryAudio() {
@@ -321,19 +333,17 @@ function activateSection(
     activeView = view;
 
     const pitchMemoryActive = isPitchMemoryActive(sectionName);
-
     if (sectionName === 'midi') {
         loadMidiAssets().catch(() => {});
-    } else if (sectionName === 'rhythm') {
+    } else if (
+        ['tuner', 'pitch', 'match', 'interval', 'chord', 'rhythm'].includes(
+            sectionName
+        )
+    ) {
         loadSoundFontCatalog().catch(() => {});
     }
 
-    if (
-        !pitchMemoryActive &&
-        engine.state.pitch.memory?.state === 'waiting' &&
-        (engine.state.pitch.memory.type === 'interference' ||
-            Date.now() < engine.state.pitch.memory.encodingEndsAt)
-    ) {
+    if (!pitchMemoryActive && isPitchMemoryEncoding()) {
         cancelPitchMemoryTrial();
     }
 
@@ -418,40 +428,34 @@ function handleTunerMicrophoneDeactivation({ reason }) {
 }
 
 function updateTunerDetection(frequency) {
-    const targetFrequency =
-        tunerTargetMidi === null
-            ? null
-            : engine.frequencyFromMidi(tunerTargetMidi);
-    const scoredFrequency =
-        targetFrequency === null
-            ? frequency
-            : music.nearestOctaveFrequency(frequency, targetFrequency);
-    const nearest =
-        targetFrequency === null
-            ? music.nearestNoteFromFrequency(
-                  frequency,
-                  engine.referenceFrequency
-              )
-            : {
-                  midi: tunerTargetMidi,
-                  noteName: tunerTargetNoteName(),
-                  targetFrequency,
-                  cents: music.centsBetween(scoredFrequency, targetFrequency),
-              };
+    const detected = music.nearestNoteFromFrequency(
+        frequency,
+        engine.referenceFrequency
+    );
+    const targetMidi = tunerTargetMidi ?? detected.midi;
+    let cents = detected.cents;
+    if (tunerTargetMidi !== null) {
+        const targetFrequency = engine.frequencyFromMidi(tunerTargetMidi);
+        const scoredFrequency = music.nearestOctaveFrequency(
+            frequency,
+            targetFrequency
+        );
+        cents = music.centsBetween(scoredFrequency, targetFrequency);
+    }
 
-    if (tunerMicrophoneInput.smoothedNoteMidi !== nearest.midi) {
-        tunerMicrophoneInput.smoothedNoteMidi = nearest.midi;
-        tunerMicrophoneInput.smoothedCents = nearest.cents;
+    if (tunerMicrophoneInput.smoothedNoteMidi !== targetMidi) {
+        tunerMicrophoneInput.smoothedNoteMidi = targetMidi;
+        tunerMicrophoneInput.smoothedCents = cents;
     } else {
         tunerMicrophoneInput.smoothedCents +=
-            (nearest.cents - tunerMicrophoneInput.smoothedCents) *
+            (cents - tunerMicrophoneInput.smoothedCents) *
             TUNER_CENTS_SMOOTHING;
     }
 
     renderTunerDetection({
         cents: tunerMicrophoneInput.smoothedCents,
         frequency,
-        nearest,
+        noteName: detected.noteName,
     });
 }
 
@@ -682,6 +686,37 @@ function nextRiffChunkOffset(view, dataEnd, size, containerEnd) {
     return dataEnd + 1 <= containerEnd ? dataEnd + 1 : null;
 }
 
+function soundFontPresets(view, offset, end) {
+    const presets = [];
+    if (offset + 8 > end || readFourCC(view, offset) !== 'phdr') {
+        return presets;
+    }
+    const size = view.getUint32(offset + 4, true);
+    const start = offset + 8;
+    if (start + size > end || size % 38 !== 0) {
+        return presets;
+    }
+    const decoder = new TextDecoder();
+    // The last 38-byte preset header marks the end of the list.
+    for (let position = start; position < start + size - 38; position += 38) {
+        const name = decoder
+            .decode(new Uint8Array(view.buffer, position, 20))
+            .replace(/\0.*$/su, '')
+            .trim();
+        const bank = view.getUint16(position + 22, true);
+        const bankMSB = bank & 127;
+        presets.push({
+            name,
+            program: view.getUint16(position + 20, true),
+            bankMSB,
+            bankLSB: bank >> 8,
+            // The bundled banks use both the GM/GS drum flag and XG drum banks.
+            isDrum: Boolean(bank & 128) || bankMSB === 120 || bankMSB === 127,
+        });
+    }
+    return presets;
+}
+
 function soundFontMetadata(buffer) {
     const view = new DataView(buffer);
     if (view.byteLength < 12) {
@@ -701,6 +736,7 @@ function soundFontMetadata(buffer) {
 
     const lists = new Set();
     let name = null;
+    let presets = [];
     for (let offset = 12; offset + 8 <= riffEnd;) {
         const chunkSize = view.getUint32(offset + 4, true);
         const chunkData = offset + 8;
@@ -712,6 +748,9 @@ function soundFontMetadata(buffer) {
         if (readFourCC(view, offset) === 'LIST' && chunkSize >= 4) {
             const listType = readFourCC(view, chunkData);
             lists.add(listType);
+            if (listType === 'pdta') {
+                presets = soundFontPresets(view, chunkData + 4, chunkEnd);
+            }
             if (listType === 'INFO') {
                 for (
                     let infoOffset = chunkData + 4;
@@ -755,7 +794,7 @@ function soundFontMetadata(buffer) {
     }
 
     return ['INFO', 'sdta', 'pdta'].every((list) => lists.has(list))
-        ? { name: name || null }
+        ? { name: name || null, presets }
         : null;
 }
 
@@ -900,17 +939,24 @@ function updateMidiMode() {
     updateModePanels('midi');
 }
 
-function midiPresetForPatch(
+function exactMidiPresetForPatch(
     patch,
     presets = soundFontSynthesizer.synth?.presetList ?? []
 ) {
-    const exact = presets.find(
+    return presets.find(
         (preset) =>
             preset.program === patch.program &&
             preset.bankMSB === patch.bankMSB &&
             preset.bankLSB === patch.bankLSB &&
             preset.isDrum === patch.isDrum
     );
+}
+
+function midiPresetForPatch(
+    patch,
+    presets = soundFontSynthesizer.synth?.presetList ?? []
+) {
+    const exact = exactMidiPresetForPatch(patch, presets);
     const fallback = presets.find(
         (preset) =>
             preset.program === patch.program && preset.isDrum === patch.isDrum
@@ -1132,22 +1178,21 @@ function midiTrackColor(trackIndex) {
     return `oklch(70% 0.15 ${hue})`;
 }
 
-// MIDI: piano roll
-
-function midiPianoRollChannel() {
-    const usedChannels = new Set(
-        midiPlayer.tracks.flatMap((track) => track.channels)
-    );
+function availableMidiChannels(tracks = midiPlayer.tracks) {
+    const usedChannels = new Set(tracks.flatMap((track) => track.channels));
+    const channels = [];
     for (let channel = 15; channel >= 0; channel -= 1) {
         if (
             channel !== music.MIDI_PERCUSSION_CHANNEL &&
             !usedChannels.has(channel)
         ) {
-            return channel;
+            channels.push(channel);
         }
     }
-    return null;
+    return channels;
 }
+
+// MIDI: piano roll
 
 function stopMidiPianoRollVoice(midi, voice) {
     window.clearTimeout(voice.timeout);
@@ -1213,8 +1258,8 @@ async function startMidiPianoRollKey(midi, key) {
 
     let soundFontChannel = null;
     try {
-        const channel = midiPianoRollChannel();
-        if ((await prepareSoundFontPlayback()) && channel !== null) {
+        const [channel] = availableMidiChannels();
+        if ((await prepareSoundFontPlayback()) && channel !== undefined) {
             soundFontChannel = channel;
         }
     } catch {
@@ -1231,7 +1276,9 @@ async function startMidiPianoRollKey(midi, key) {
             'isMuted',
             false
         );
-        synth.programChange(soundFontChannel, MIDI_PIANO_ROLL_PROGRAM);
+        synth.controllerChange(soundFontChannel, 0, 0);
+        synth.controllerChange(soundFontChannel, 32, 0);
+        synth.programChange(soundFontChannel, MIDI_PIANO_PROGRAM);
         synth.noteOn(soundFontChannel, midi, MIDI_PIANO_ROLL_VELOCITY);
         voice.stop = () => synth.noteOff(soundFontChannel, midi);
     } else {
@@ -2416,6 +2463,11 @@ async function loadSoundFontBuffer(soundFontId) {
     return response.arrayBuffer();
 }
 
+function updateTimbreOptions(presets) {
+    renderTimbreOptions(presets);
+    saveCurrentSettings();
+}
+
 function preloadSoundFont() {
     const soundFontId = readSettingValue('shared-soundfont');
     if (
@@ -2431,11 +2483,18 @@ function preloadSoundFont() {
     const hideLoading = showSoundFontLoading(name);
     const promise = loadSoundFontBuffer(soundFontId).finally(hideLoading);
     preloadedSoundFont = { soundFontId, promise };
-    promise.catch(() => {
-        if (preloadedSoundFont?.promise === promise) {
-            preloadedSoundFont = null;
-        }
-    });
+    promise
+        .then((buffer) => {
+            if (preloadedSoundFont?.promise === promise) {
+                updateTimbreOptions(soundFontMetadata(buffer)?.presets ?? []);
+            }
+        })
+        .catch(() => {
+            if (preloadedSoundFont?.promise === promise) {
+                preloadedSoundFont = null;
+                updateTimbreOptions([]);
+            }
+        });
 }
 
 async function loadSoundFont() {
@@ -2504,6 +2563,7 @@ async function loadSoundFont() {
             ),
         ];
         soundFontSynthesizer.soundFontId = soundFontId;
+        updateTimbreOptions(soundFontSynthesizer.synth.presetList);
         if (previousSoundFontId && previousSoundFontId !== soundFontId) {
             resetMidiInstrumentOverrides();
         } else {
@@ -2532,6 +2592,200 @@ async function prepareSoundFontPlayback() {
         initializeSoundFontSynthesizer(),
     ]);
     return loadSoundFont();
+}
+
+function playGeneratedPracticeNotes(notes, timbre) {
+    const first = notes[0];
+    if (first.duration === undefined) {
+        return engine.audio.playContinuous(
+            first.frequency,
+            timbre,
+            first.volume
+        );
+    }
+    for (const { frequency, duration, volume, delaySeconds } of notes) {
+        engine.audio.playTransient(
+            frequency,
+            timbre,
+            duration,
+            volume,
+            delaySeconds
+        );
+    }
+}
+
+function playPracticeNotes(notes, timbre, onStart) {
+    const pitches = notes.map((note) => ({
+        ...note,
+        frequency: note.frequency ?? engine.frequencyFromMidi(note.midi),
+    }));
+    if (timbre !== 'sine' && timbre !== 'triangle') {
+        return playSoundFontNotes(pitches, { timbre, onStart });
+    }
+    const voice = playGeneratedPracticeNotes(pitches, timbre);
+    onStart?.();
+    return voice;
+}
+
+function tuneSoundFontChannel(channel, midi, frequency) {
+    const standardFrequency = engine.frequencyFromMidi(
+        midi,
+        music.DEFAULT_A4_FREQUENCY
+    );
+    channel.setSystemParameter(
+        'fineTune',
+        music.centsBetween(frequency, standardFrequency)
+    );
+}
+
+function playSoundFontNotes(notes, { timbre, onStart }) {
+    const instrument =
+        timbre === 'instrument' ? selectedTunerInstrument() : null;
+    const heldNote = notes[0].duration === undefined ? notes[0] : null;
+    const timers = [];
+    const activeChannels = new Map();
+    let releaseTimer = null;
+    let fallback = null;
+    let heldChannel = null;
+    let heldMidi = null;
+
+    const voice = engine.audio.trackVoice(Boolean(heldNote), () => {
+        for (const timer of timers) {
+            window.clearTimeout(timer);
+        }
+        window.clearInterval(releaseTimer);
+        fallback?.stop();
+        for (const channel of activeChannels.keys()) {
+            channel.setSystemParameter('isMuted', true);
+            channel.setSystemParameter('fineTune', 0);
+            channel.setSystemParameter('isMuted', false);
+        }
+    });
+
+    if (heldNote) {
+        voice.setFrequency = (frequency) => {
+            heldNote.frequency = frequency;
+            if (fallback) {
+                fallback.setFrequency(frequency);
+            } else if (voice.active && heldChannel) {
+                tuneSoundFontChannel(heldChannel, heldMidi, frequency);
+            }
+        };
+    }
+
+    function start(loaded) {
+        if (!voice.active) {
+            return;
+        }
+        const { synth } = soundFontSynthesizer;
+        let channels = availableMidiChannels();
+        if (loaded && !channels.length && !midiPlayer.playing) {
+            // Borrow the stopped sequence's channels and restore them on playback.
+            midiPlayback.loadedBuffer = null;
+            synth.reset();
+            channels = availableMidiChannels([]);
+        }
+        if (!loaded || !channels.length) {
+            fallback = playGeneratedPracticeNotes(notes, 'piano');
+            if (!heldNote) {
+                voice.release();
+            }
+            onStart?.();
+            return;
+        }
+
+        const preset = instrument
+            ? exactMidiPresetForPatch(tunerInstrumentPatch(instrument))
+            : synth.presetList.find(
+                  (candidate) =>
+                      !candidate.isDrum && midiPresetValue(candidate) === timbre
+              );
+        const bankMSB = preset?.bankMSB ?? 0;
+        const bankLSB = preset?.bankLSB ?? 0;
+        const program = preset?.program ?? MIDI_PIANO_PROGRAM;
+
+        let endSeconds = 0;
+        for (const note of notes) {
+            const {
+                frequency,
+                duration,
+                volume = 1,
+                delaySeconds = 0,
+                stream = 0,
+            } = note;
+            const midi =
+                note.midi ?? Math.round(engine.midiFromFrequency(frequency));
+            const velocity = Math.round(SOUND_FONT_NOTE_VELOCITY * volume);
+            // A stream can be one note or a whole melody. Give each stream its
+            // own channel so retuning it doesn't bend another stream's release.
+            const channelNumber = channels[stream % channels.length];
+            const channel = synth.midiChannels[channelNumber];
+            const play = () => {
+                if (activeChannels.get(channel) !== stream) {
+                    if (activeChannels.has(channel)) {
+                        // Silence an old tail before reusing a channel.
+                        channel.setSystemParameter('isMuted', true);
+                        channel.setSystemParameter('isMuted', false);
+                    } else {
+                        channel.setSystemParameter('presetLock', false);
+                        channel.setSystemParameter('isMuted', false);
+                        channel.setDrums(false);
+                        // Release the sustain pedal, set volume and center the pan,
+                        // then select the bank (MSB and LSB) before the program.
+                        synth.controllerChange(channelNumber, 64, 0);
+                        synth.controllerChange(channelNumber, 7, 112);
+                        synth.controllerChange(channelNumber, 10, 64);
+                        synth.controllerChange(channelNumber, 0, bankMSB);
+                        synth.controllerChange(channelNumber, 32, bankLSB);
+                        synth.programChange(channelNumber, program);
+                    }
+                    activeChannels.set(channel, stream);
+                    tuneSoundFontChannel(channel, midi, frequency);
+                }
+                synth.noteOn(channelNumber, midi, velocity);
+            };
+
+            if (delaySeconds) {
+                timers.push(window.setTimeout(play, delaySeconds * 1000));
+            } else {
+                play();
+            }
+            if (heldNote) {
+                heldChannel = channel;
+                heldMidi = midi;
+                continue;
+            }
+
+            const noteEnd = delaySeconds + duration;
+            timers.push(
+                window.setTimeout(
+                    () => synth.noteOff(channelNumber, midi),
+                    noteEnd * 1000
+                )
+            );
+            endSeconds = Math.max(endSeconds, noteEnd);
+        }
+
+        // Keep each channel tuned until its SoundFont release tails finish.
+        timers.push(
+            window.setTimeout(() => {
+                releaseTimer = window.setInterval(() => {
+                    if (
+                        [...activeChannels.keys()].every(
+                            (channel) => !channel.voiceCount
+                        )
+                    ) {
+                        voice.stop();
+                        heldNote?.onEnd();
+                    }
+                }, 100);
+            }, endSeconds * 1000)
+        );
+        onStart?.();
+    }
+
+    prepareSoundFontPlayback().then(start, () => start(false));
+    return voice;
 }
 
 async function loadLocalSoundFont(file, reportControl) {
@@ -2618,6 +2872,9 @@ async function reloadMidiSequence() {
 }
 
 function stopPlaybackForSoundFontChange() {
+    if (isPitchMemoryEncoding()) {
+        cancelPitchMemoryTrial();
+    }
     let resumePlayback = null;
     if (midiPlayer.playing) {
         resumePlayback = playMidi;
@@ -4276,7 +4533,7 @@ async function initialize() {
     restoreSettings();
     updateTunerInstrument();
     restoreSetting('tuner-tuning-tuning');
-    updateTunerStrings();
+    updateTunerNotes();
     updateReferenceFrequency();
     updateVolume();
     initializeTunerHistory();

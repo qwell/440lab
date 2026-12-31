@@ -19,7 +19,7 @@ Live demo: [https://440lab.com/](https://440lab.com/)
 - Play reference notes with adjustable A4 tuning
 - Chromatic microphone tuner
     - Detects the nearest musical note
-    - Shows detected and target frequencies
+    - Shows the detected note and frequency
     - Shows pitch deviation in cents on a tuning meter
     - Uses the adjustable A4 reference
 - Global output volume control
@@ -41,10 +41,12 @@ Live demo: [https://440lab.com/](https://440lab.com/)
 - Identify melodic intervals in ascending or descending note pairs
 - Identify major, minor, diminished, and augmented chord qualities
 - Test pitch memory after a delay or interfering tones
-    - Respond with an adjustable oscillator or microphone input
+    - Respond with an adjustable tone or microphone input
     - Compare the target and response on a continuous frequency slider
     - Track streak, mean error, and best result
-- Adjustable waveform, duration, interval, range, and candidate count
+- Sine, triangle, and SoundFont instruments for tuning, pitch placement, pitch memory, matching, intervals, and chords
+    - Practice tools share a timbre. The tuner can match the instrument being tuned or use a separate timbre.
+- Adjustable duration, interval, range, and candidate count
 - Streak and error statistics for ear-training exercises
 - Direct links to individual tools using URL fragments
 - Keeps the screen awake during microphone use, audio playback and preparation, and timed pitch-memory delays when supported
@@ -52,8 +54,8 @@ Live demo: [https://440lab.com/](https://440lab.com/)
 
 ## Screenshots
 
-| Tuner | Flat or sharp | MIDI piano roll |
-| --- | --- | --- |
+| Tuner                                                                                              | Flat or sharp                                                                                    | MIDI piano roll                                                                           |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | ![440 Lab tuner showing pitch history](site/assets/images/screenshots/screenshot-tuner-tuning.png) | ![440 Lab flat or sharp exercise](site/assets/images/screenshots/screenshot-pitch-placement.png) | ![440 Lab MIDI piano roll](site/assets/images/screenshots/screenshot-midi-piano-roll.png) |
 
 ## Usage

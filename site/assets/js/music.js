@@ -156,10 +156,26 @@ const TUNER_TUNING_NAMES = {
     'standard-paired': 'standard (paired)',
 };
 
+const TUNER_REFERENCE_NOTES = [
+    MIDI_NOTES.A4,
+    MIDI_NOTES['A#4'],
+    MIDI_NOTES.B4,
+    MIDI_NOTES.C4,
+    MIDI_NOTES['C#4'],
+    MIDI_NOTES.D4,
+    MIDI_NOTES['D#4'],
+    MIDI_NOTES.E4,
+    MIDI_NOTES.F4,
+    MIDI_NOTES['F#4'],
+    MIDI_NOTES.G4,
+    MIDI_NOTES['G#4'],
+];
+
 const TUNER_INSTRUMENTS = [
     {
         id: 'guitar',
         name: 'guitar',
+        program: 25,
         tunings: [
             [
                 'standard',
@@ -233,6 +249,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'bass-guitar',
         name: 'bass guitar',
+        program: 33,
         tunings: [
             [
                 'standard-4-strings',
@@ -268,6 +285,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'violin',
         name: 'violin',
+        program: 40,
         tunings: [
             [
                 'standard',
@@ -278,6 +296,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'viola',
         name: 'viola',
+        program: 41,
         tunings: [
             [
                 'standard',
@@ -288,6 +307,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'cello',
         name: 'cello',
+        program: 42,
         tunings: [
             [
                 'standard',
@@ -298,6 +318,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'double-bass',
         name: 'double bass',
+        program: 43,
         tunings: [
             [
                 'standard-4-strings',
@@ -318,6 +339,8 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'ukulele',
         name: 'ukulele',
+        bankMSB: 8,
+        program: 24,
         tunings: [
             [
                 'standard-high-g',
@@ -336,6 +359,7 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'banjo',
         name: 'banjo',
+        program: 105,
         tunings: [
             [
                 'open-g-5-strings',
@@ -376,6 +400,8 @@ const TUNER_INSTRUMENTS = [
     {
         id: 'mandolin',
         name: 'mandolin',
+        bankMSB: 16,
+        program: 25,
         tunings: [
             [
                 'standard-paired',
@@ -489,4 +515,5 @@ const music = Object.freeze({
     MIDI_PERCUSSION_CHANNEL,
     TUNER_INSTRUMENTS,
     TUNER_TUNING_NAMES,
+    TUNER_REFERENCE_NOTES,
 });

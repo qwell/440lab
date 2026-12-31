@@ -149,6 +149,7 @@ async function initializeLanguage() {
     }
     translateAttribute('title');
     translateAttribute('aria-label');
+    translateAttribute('label');
     translateAttribute('data-unit', 'unit');
     translateAttribute('content');
     translateMetadata(language, locale.manifest);

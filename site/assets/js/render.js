@@ -1012,14 +1012,15 @@ function renderMicrophoneState() {
             'Retry microphone access'
         ),
         [engine.MICROPHONE_STATES.LISTENING]: t(
-            'microphone-pause',
-            'Pause microphone'
+            'microphone-disable',
+            'Disable microphone'
         ),
         [engine.MICROPHONE_STATES.PAUSED]: t(
-            'microphone-start',
-            'Start microphone'
+            'microphone-enable',
+            'Enable microphone'
         ),
     }[state];
+    getOutput('tuner-tuning-microphone-label').textContent = label;
     for (const button of getActions('global-microphone-toggle')) {
         button.dataset.microphoneState = state;
         button.setAttribute(
@@ -1222,11 +1223,11 @@ function initializeTooltips() {
 }
 
 function setTunerStatus(text) {
-    if (tunerVoice !== null && tunerTargetMidi !== null) {
+    if (tunerVoice !== null) {
         text = t(
-            'tuner-tuning-playing-string',
-            { note: text },
-            'Playing string tone · {note}'
+            'tuner-tuning-playing-reference',
+            { status: text },
+            'Playing reference tone · {status}'
         );
     }
     getOutput('tuner-tuning-status').textContent = text;
@@ -1359,21 +1360,15 @@ function setPlaybackTransportState(
     }
 }
 
-function updateMidiInstrumentControl(track) {
-    const select = document.querySelector(
-        `[data-midi-piano-roll-track-index="${track.trackIndex}"] .midi-piano-roll-instrument-select`
-    );
-    if (!select) {
-        return;
-    }
-    const presets = midiInstrumentPresets(track);
+function midiPresetOptions(presets) {
     const names = new Map();
     for (const preset of presets) {
-        names.set(preset.name, (names.get(preset.name) ?? 0) + 1);
+        const name = preset.name.toLowerCase();
+        names.set(name, (names.get(name) ?? 0) + 1);
     }
-    const options = [new Option(t('midi-reset', 'Reset'), '')];
-    for (const preset of presets) {
-        const duplicate = names.get(preset.name) > 1;
+    return presets.map((preset) => {
+        const name = preset.name.toLowerCase();
+        const duplicate = names.get(name) > 1;
         const suffix = duplicate
             ? t(
                   'midi-preset',
@@ -1382,14 +1377,57 @@ function updateMidiInstrumentControl(track) {
                       bankNumber: preset.bankLSB,
                       program: preset.program + 1,
                   },
-                  ' — bank {bank}:{bankNumber}, program {program}'
+                  ' - bank {bank}:{bankNumber}, program {program}'
               )
             : '';
-        options.push(
-            new Option(`${preset.name}${suffix}`, midiPresetValue(preset))
+        return new Option(`${name}${suffix}`, midiPresetValue(preset));
+    });
+}
+
+let timbrePresets = null;
+
+function renderTimbreOptions(presets) {
+    timbrePresets = presets;
+    const instruments = presets.filter((preset) => !preset.isDrum);
+    const piano = instruments.find(
+        (preset) => midiPresetValue(preset) === '0:0:0:0'
+    );
+    const others = instruments
+        .filter((preset) => preset !== piano)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    for (const select of document.querySelectorAll('[data-timbre]')) {
+        const selected = select.value;
+        const group = select.querySelector(
+            'optgroup[data-i18n-label="settings-timbre-instruments"]'
         );
+        group.replaceChildren(
+            new Option(
+                piano?.name.toLowerCase() ??
+                    t('settings-value-timbre-piano', 'piano'),
+                'piano'
+            ),
+            ...midiPresetOptions(others)
+        );
+        select.value = selected;
+        if (!select.value) {
+            select.value = 'piano';
+        }
     }
-    select.replaceChildren(...options);
+    renderTunerTimbre(selectedTunerInstrument());
+}
+
+function updateMidiInstrumentControl(track) {
+    const select = document.querySelector(
+        `[data-midi-piano-roll-track-index="${track.trackIndex}"] .midi-piano-roll-instrument-select`
+    );
+    if (!select) {
+        return;
+    }
+    const presets = midiInstrumentPresets(track);
+    select.replaceChildren(
+        new Option(t('midi-reset', 'Reset'), ''),
+        ...midiPresetOptions(presets)
+    );
     select.value = track.instrumentOverride
         ? midiPresetValue(track.instrumentOverride)
         : midiOriginalPresetValue(track, presets);
@@ -2660,8 +2698,38 @@ function renderTunerInstruments(instruments) {
     );
 }
 
+function renderTunerTimbre(instrument) {
+    const timbre = getTimbre('tuner-tuning');
+    const option = timbre.querySelector('option[value="instrument"]');
+    option.textContent = instrument
+        ? t(
+              'tuner-tuning-settings-selected-instrument',
+              {
+                  instrument: t(
+                      `settings-value-instrument-${instrument.id}`,
+                      instrument.name
+                  ),
+              },
+              'selected instrument ({instrument})'
+          )
+        : t('tuner-tuning-settings-instrument', 'selected instrument');
+    option.hidden = !instrument;
+    option.disabled =
+        !instrument ||
+        (timbrePresets !== null &&
+            !exactMidiPresetForPatch(
+                tunerInstrumentPatch(instrument),
+                timbrePresets
+            ));
+    if (option.disabled && timbre.value === 'instrument') {
+        timbre.value = instrument ? 'piano' : 'sine';
+    }
+}
+
 function renderTunerTunings(instrument) {
+    renderTunerTimbre(instrument);
     const select = getSetting('tuner-tuning-tuning');
+    select.closest('.field').hidden = !instrument;
     select.replaceChildren();
     select.disabled = !instrument || instrument.tunings.length === 1;
     if (instrument) {
@@ -2671,93 +2739,76 @@ function renderTunerTunings(instrument) {
                 new Option(t(`settings-value-tuning-${id}`, name), name)
             );
         });
-    } else {
-        select.add(
-            new Option(
-                t('tuner-tuning-select-instrument', 'select an instrument'),
-                ''
-            )
-        );
     }
 }
 
-function renderTunerTargetCleared() {
-    for (const button of getOutput('tuner-tuning-strings').children) {
-        button.setAttribute('aria-pressed', 'false');
-    }
-}
-
-function renderTunerStrings(notes = null, accidental = 'sharp', play) {
-    const container = getOutput('tuner-tuning-strings');
+function renderTunerNotes(notes, accidental, play) {
+    const container = getOutput('tuner-tuning-notes');
     container.replaceChildren();
-    container.hidden = !notes;
-    if (!notes) {
-        return;
-    }
-    notes.forEach((midi, index) => {
+    const rows = Math.ceil(notes.length / 4);
+    const columns = Math.ceil(notes.length / rows);
+    container.style.setProperty('--tuner-tuning-columns', String(columns));
+
+    notes.forEach((midi) => {
         const button = document.createElement('button');
         const noteName = music.noteNameFromMidi(midi, accidental);
         button.type = 'button';
+        button.dataset.midi = String(midi);
         button.textContent = noteName;
         button.setAttribute(
             'aria-label',
-            t(
-                'tuner-tuning-string',
-                { number: notes.length - index, note: noteName },
-                'String {number}: {note}'
-            )
+            t('tuner-tuning-note', { note: noteName }, 'Note: {note}')
         );
         button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('click', () => play(midi, button));
+        button.addEventListener('click', () => play(midi));
         container.append(button);
     });
+    updateTunerNoteTitles();
 }
 
-function renderTunerStringSelection(selected) {
-    for (const button of getOutput('tuner-tuning-strings').children) {
-        button.setAttribute('aria-pressed', String(button === selected));
+function updateTunerNoteTitles() {
+    for (const button of getTunerNoteButtons()) {
+        const frequency = engine.frequencyFromMidi(Number(button.dataset.midi));
+        button.title = t(
+            'tuner-tuning-note-frequency',
+            { note: button.textContent, frequency: frequency.toFixed(3) },
+            '{note} ({frequency} Hz)'
+        );
     }
 }
 
-function renderTunerStringPlaying(button) {
-    button.classList.add('is-playing');
+function renderTunerNotePlaying(midi) {
+    for (const button of getTunerNoteButtons()) {
+        const playing = Number(button.dataset.midi) === midi;
+        button.setAttribute('aria-pressed', String(playing));
+        button.classList.toggle('is-playing', playing);
+    }
 }
 
 function renderTunerStopped() {
-    for (const button of getOutput('tuner-tuning-strings').children) {
+    for (const button of getTunerNoteButtons()) {
         button.classList.remove('is-playing');
+        if (tunerTargetMidi === null) {
+            button.setAttribute('aria-pressed', 'false');
+        }
     }
 }
 
 function renderTunerReset(status) {
-    if (tunerTargetMidi !== null) {
-        renderTunerString();
-    } else {
-        getOutput('tuner-tuning-closest').textContent = '--';
-        getOutput('tuner-tuning-target').textContent = '-- Hz';
-    }
+    getOutput('tuner-tuning-detected-note').textContent = '--';
     getOutput('tuner-tuning-detected').textContent = t(
         'tuner-tuning-no-pitch',
         '-- Hz detected'
     );
-    getOutput('tuner-tuning-cents').textContent = '--';
+    getOutput('tuner-tuning-cents').textContent = t(
+        'tuner-tuning-initial-cents',
+        '-- cents'
+    );
     getOutput('tuner-tuning-needle').classList.remove(
         'is-visible',
         'is-in-tune'
     );
     setTunerStatus(status);
-}
-
-function renderTunerTarget(noteName, frequency) {
-    getOutput('tuner-tuning-closest').textContent = noteName;
-    getOutput('tuner-tuning-target').textContent = `${frequency.toFixed(3)} Hz`;
-}
-
-function renderTunerString() {
-    renderTunerTarget(
-        tunerTargetNoteName(),
-        engine.frequencyFromMidi(tunerTargetMidi)
-    );
 }
 
 function renderTunerHistory(time = performance.now()) {
@@ -2876,21 +2927,16 @@ function renderTunerHistory(time = performance.now()) {
     context.restore();
 }
 
-function renderTunerDetection({ cents, frequency, nearest }) {
+function renderTunerDetection({ cents, frequency, noteName }) {
     const limitedCents = clamp(cents, -50, 50);
 
     const percent = limitedCents + 50;
 
-    renderTunerTarget(nearest.noteName, nearest.targetFrequency);
-
-    const detectedNote =
-        tunerTargetMidi === null
-            ? ''
-            : `${music.nearestNoteFromFrequency(frequency, engine.referenceFrequency).noteName} · `;
+    getOutput('tuner-tuning-detected-note').textContent = noteName;
     getOutput('tuner-tuning-detected').textContent = t(
         'tuner-tuning-detected',
-        { note: detectedNote, frequency: frequency.toFixed(3) },
-        '{note}{frequency} Hz detected'
+        { frequency: frequency.toFixed(3) },
+        '{frequency} Hz detected'
     );
 
     getOutput('tuner-tuning-cents').textContent = t(
