@@ -1,6 +1,6 @@
 import express from 'express';
 import nodeHttp from 'node:http';
-import { isNativeError } from 'node:util';
+import { isNativeError } from 'node:util/types';
 
 const app = express();
 const port = 3000;

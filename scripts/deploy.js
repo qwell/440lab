@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { isIP } from 'node:net';
 import path from 'node:path';
 import { domainToASCII, fileURLToPath } from 'node:url';
-import { isNativeError } from 'node:util';
+import { isNativeError } from 'node:util/types';
 
 const hostPlaceholder = '<< HOST >>';
 const localhostCertificateDirectory = '/etc/nginx/ssl';
