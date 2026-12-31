@@ -135,8 +135,30 @@ const CHORD_QUALITIES = {
     augmented: [0, 4, 8],
 };
 
+// Keep translation IDs independent of the names saved in settings.
+const TUNER_TUNING_NAMES = {
+    standard: 'standard',
+    'drop-d': 'drop D',
+    dadgad: 'DADGAD',
+    'open-g': 'open G',
+    'open-d': 'open D',
+    'half-step-down': 'half step down',
+    'standard-4-strings': 'standard (4 strings)',
+    'standard-5-strings': 'standard (5 strings)',
+    'standard-6-strings': 'standard (6 strings)',
+    'standard-high-g': 'standard (high G)',
+    'low-g': 'low G',
+    baritone: 'baritone',
+    'open-g-5-strings': 'open G (5 strings)',
+    'double-c': 'double C',
+    sawmill: 'sawmill',
+    tenor: 'tenor',
+    'standard-paired': 'standard (paired)',
+};
+
 const TUNER_INSTRUMENTS = [
     {
+        id: 'guitar',
         name: 'guitar',
         tunings: [
             [
@@ -151,7 +173,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'drop D',
+                'drop-d',
                 [
                     MIDI_NOTES.D2,
                     MIDI_NOTES.A2,
@@ -162,7 +184,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'DADGAD',
+                'dadgad',
                 [
                     MIDI_NOTES.D2,
                     MIDI_NOTES.A2,
@@ -173,7 +195,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'open G',
+                'open-g',
                 [
                     MIDI_NOTES.D2,
                     MIDI_NOTES.G2,
@@ -184,7 +206,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'open D',
+                'open-d',
                 [
                     MIDI_NOTES.D2,
                     MIDI_NOTES.A2,
@@ -195,7 +217,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'half step down',
+                'half-step-down',
                 [
                     MIDI_NOTES['D#2'],
                     MIDI_NOTES['G#2'],
@@ -209,18 +231,19 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'bass-guitar',
         name: 'bass guitar',
         tunings: [
             [
-                'standard (4 strings)',
+                'standard-4-strings',
                 [MIDI_NOTES.E1, MIDI_NOTES.A1, MIDI_NOTES.D2, MIDI_NOTES.G2],
             ],
             [
-                'drop D',
+                'drop-d',
                 [MIDI_NOTES.D1, MIDI_NOTES.A1, MIDI_NOTES.D2, MIDI_NOTES.G2],
             ],
             [
-                'standard (5 strings)',
+                'standard-5-strings',
                 [
                     MIDI_NOTES.B0,
                     MIDI_NOTES.E1,
@@ -230,7 +253,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'standard (6 strings)',
+                'standard-6-strings',
                 [
                     MIDI_NOTES.B0,
                     MIDI_NOTES.E1,
@@ -243,6 +266,7 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'violin',
         name: 'violin',
         tunings: [
             [
@@ -252,6 +276,7 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'viola',
         name: 'viola',
         tunings: [
             [
@@ -261,6 +286,7 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'cello',
         name: 'cello',
         tunings: [
             [
@@ -270,14 +296,15 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'double-bass',
         name: 'double bass',
         tunings: [
             [
-                'standard (4 strings)',
+                'standard-4-strings',
                 [MIDI_NOTES.E1, MIDI_NOTES.A1, MIDI_NOTES.D2, MIDI_NOTES.G2],
             ],
             [
-                'standard (5 strings)',
+                'standard-5-strings',
                 [
                     MIDI_NOTES.B0,
                     MIDI_NOTES.E1,
@@ -289,14 +316,15 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'ukulele',
         name: 'ukulele',
         tunings: [
             [
-                'standard (high G)',
+                'standard-high-g',
                 [MIDI_NOTES.G4, MIDI_NOTES.C4, MIDI_NOTES.E4, MIDI_NOTES.A4],
             ],
             [
-                'low G',
+                'low-g',
                 [MIDI_NOTES.G3, MIDI_NOTES.C4, MIDI_NOTES.E4, MIDI_NOTES.A4],
             ],
             [
@@ -306,10 +334,11 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'banjo',
         name: 'banjo',
         tunings: [
             [
-                'open G (5 strings)',
+                'open-g-5-strings',
                 [
                     MIDI_NOTES.G4,
                     MIDI_NOTES.D3,
@@ -319,7 +348,7 @@ const TUNER_INSTRUMENTS = [
                 ],
             ],
             [
-                'double C',
+                'double-c',
                 [
                     MIDI_NOTES.G4,
                     MIDI_NOTES.C3,
@@ -345,10 +374,11 @@ const TUNER_INSTRUMENTS = [
         ],
     },
     {
+        id: 'mandolin',
         name: 'mandolin',
         tunings: [
             [
-                'standard (paired)',
+                'standard-paired',
                 [
                     MIDI_NOTES.G3,
                     MIDI_NOTES.G3,
@@ -365,6 +395,17 @@ const TUNER_INSTRUMENTS = [
 ];
 
 const MIDI_PERCUSSION_CHANNEL = 9;
+
+function intervalName(interval) {
+    return t(`interval-name-${interval.semitones}`, interval.name);
+}
+
+function chordQualityName(quality) {
+    return t(
+        `chord-quality-${quality}`,
+        `${quality[0].toUpperCase()}${quality.slice(1)}`
+    );
+}
 
 function pitchClassFromMidi(midi) {
     return (
@@ -426,7 +467,9 @@ function nearestNoteFromFrequency(
 
 const music = Object.freeze({
     centsBetween,
+    chordQualityName,
     frequencyFromCents,
+    intervalName,
     nearestNoteFromFrequency,
     nearestOctaveFrequency,
     noteNameFromMidi,
@@ -445,4 +488,5 @@ const music = Object.freeze({
     INTERVALS,
     MIDI_PERCUSSION_CHANNEL,
     TUNER_INSTRUMENTS,
+    TUNER_TUNING_NAMES,
 });

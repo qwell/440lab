@@ -417,7 +417,9 @@ const audio = (() => {
                 window.AudioContext || window.webkitAudioContext;
 
             if (!AudioContextClass) {
-                throw new Error('Web Audio API is unavailable.');
+                throw new Error(
+                    t('audio-unavailable', 'Web Audio API is unavailable.')
+                );
             }
 
             context = new AudioContextClass();
@@ -681,14 +683,30 @@ const MICROPHONE_STATES = Object.freeze({
     PAUSED: 'paused',
 });
 const MICROPHONE_MESSAGES = Object.freeze({
-    REQUESTING: 'Requesting microphone access...',
-    LISTENING: 'Listening...',
-    PAUSED: 'Microphone paused',
-    NO_STABLE_PITCH: 'No stable pitch',
-    DENIED: 'Microphone permission denied',
-    NOT_FOUND: 'No microphone found',
-    UNAVAILABLE: 'Microphone access unavailable',
-    FAILED: 'Could not start microphone',
+    get REQUESTING() {
+        return t('microphone-requesting', 'Requesting microphone access...');
+    },
+    get LISTENING() {
+        return t('microphone-listening', 'Listening...');
+    },
+    get PAUSED() {
+        return t('microphone-paused', 'Microphone paused');
+    },
+    get NO_STABLE_PITCH() {
+        return t('microphone-no-stable-pitch', 'No stable pitch');
+    },
+    get DENIED() {
+        return t('microphone-denied', 'Microphone permission denied');
+    },
+    get NOT_FOUND() {
+        return t('microphone-not-found', 'No microphone found');
+    },
+    get UNAVAILABLE() {
+        return t('microphone-unavailable', 'Microphone access unavailable');
+    },
+    get FAILED() {
+        return t('microphone-failed', 'Could not start microphone');
+    },
 });
 const MICROPHONE_MEDIA_CONSTRAINTS = Object.freeze({
     audio: Object.freeze({
@@ -703,7 +721,7 @@ let microphoneStream = null;
 let microphoneRequest = null;
 let microphoneState = MICROPHONE_STATES.UNPROMPTED;
 let microphoneRequestState = MICROPHONE_STATES.PAUSED;
-let microphoneFailureMessage = MICROPHONE_MESSAGES.FAILED;
+let microphoneFailureMessage = null;
 let activeMicrophoneInput = null;
 let microphoneConnection = null;
 let microphoneAnalysis = null;
@@ -1056,7 +1074,7 @@ const engine = Object.freeze({
     MICROPHONE_STATES,
 
     get microphoneFailureMessage() {
-        return microphoneFailureMessage;
+        return microphoneFailureMessage ?? MICROPHONE_MESSAGES.FAILED;
     },
     get microphoneRequestState() {
         return microphoneRequestState;

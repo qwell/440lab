@@ -77,7 +77,9 @@ function configurePractice(provider) {
 
 function practiceConfiguration() {
     if (!practiceConfigurationProvider) {
-        throw new Error('Practice is not configured.');
+        throw new Error(
+            t('practice-not-configured', 'Practice is not configured.')
+        );
     }
     return practiceConfigurationProvider();
 }
@@ -203,8 +205,7 @@ function updateAdaptiveDifficulty(exercise, correct) {
     if (state.adaptiveResults.length < ADAPTIVE_WINDOW_SIZE) {
         renderAdaptiveStatus(
             exercise,
-            `${state.adaptiveResults.length} of ` +
-                `${ADAPTIVE_WINDOW_SIZE} answers`
+            adaptiveProgress(state.adaptiveResults.length)
         );
         return;
     }
@@ -216,16 +217,20 @@ function updateAdaptiveDifficulty(exercise, correct) {
 
     if (correctCount >= 4) {
         factor = ADAPTIVE_NARROW_FACTOR;
-        direction = 'Narrowed';
+        direction = t('adaptive-narrowed', 'Narrowed');
     } else if (correctCount <= 2) {
         factor = ADAPTIVE_WIDEN_FACTOR;
-        direction = 'Widened';
+        direction = t('adaptive-widened', 'Widened');
     }
 
     if (factor === 1) {
         renderAdaptiveStatus(
             exercise,
-            `Unchanged ${correctCount}/${ADAPTIVE_WINDOW_SIZE}`
+            t(
+                'adaptive-unchanged',
+                { correct: correctCount, total: ADAPTIVE_WINDOW_SIZE },
+                'Unchanged {correct}/{total}'
+            )
         );
         return;
     }
@@ -240,9 +245,9 @@ function updateAdaptiveDifficulty(exercise, correct) {
         const selectedIndex = clamp(
             level.index + (factor < 1 ? 1 : -1),
             0,
-            level.values.length - 1
+            level.labels.length - 1
         );
-        result = level.values[selectedIndex];
+        result = level.labels[selectedIndex];
         renderSettingSelectedIndex('shared-interval-set', selectedIndex);
         for (const intervalExercise of [
             'interval-recognition',
@@ -269,11 +274,18 @@ function updateAdaptiveDifficulty(exercise, correct) {
         renderSettingValue(`${exercise}-range-min`, minimum);
         renderSettingValue(`${exercise}-range-max`, maximum);
 
-        result = `${minimum} - ${maximum}¢`;
+        result = t(
+            'adaptive-range',
+            { minimum, maximum },
+            '{minimum} - {maximum}¢'
+        );
     }
 
     saveCurrentSettings();
-    renderAdaptiveStatus(exercise, `${direction} to ${result}`);
+    renderAdaptiveStatus(
+        exercise,
+        t('adaptive-result', { direction, result }, '{direction} to {result}')
+    );
 }
 
 function getAdaptiveState(exercise) {
@@ -419,9 +431,18 @@ function commitPitchPlacement(answer) {
     renderPracticeResult(
         'pitch-placement-result',
         correct,
-        `${direction} - ` +
-            `${signed(trial.mistuneCents, 2)} cents ` +
-            `(${signed(frequencyError, 3)} Hz)`
+        t(
+            'pitch-placement-result',
+            {
+                direction:
+                    direction === 'flat'
+                        ? t('pitch-placement-flat', 'Flat')
+                        : t('pitch-placement-sharp', 'Sharp'),
+                cents: signed(trial.mistuneCents, 2),
+                frequency: signed(frequencyError, 3),
+            },
+            '{direction} - {cents} cents ({frequency} Hz)'
+        )
     );
 
     schedulePitchAdvance();
@@ -622,7 +643,11 @@ async function activatePitchMemoryMicrophone() {
         if (!(await pitchMemoryMicrophoneInput.activate())) {
             if (engine.microphoneState === engine.MICROPHONE_STATES.DENIED) {
                 setPitchMemoryStatus(
-                    `${engine.microphoneFailureMessage}; adjust the tone manually.`
+                    t(
+                        'pitch-memory-adjust-manually',
+                        { message: engine.microphoneFailureMessage },
+                        '{message}; adjust the tone manually.'
+                    )
                 );
             }
             return;
@@ -642,7 +667,11 @@ async function activatePitchMemoryMicrophone() {
     } catch {
         setPitchMemoryRefreshEnabled(true);
         setPitchMemoryStatus(
-            `${engine.MICROPHONE_MESSAGES.FAILED}; adjust the tone manually.`
+            t(
+                'pitch-memory-adjust-manually',
+                { message: engine.MICROPHONE_MESSAGES.FAILED },
+                '{message}; adjust the tone manually.'
+            )
         );
     }
 }
@@ -704,13 +733,26 @@ function updatePitchMemoryCountdown() {
     }
 
     const seconds = Math.ceil(remaining / 1000);
+    const minutes = Math.ceil(seconds / 60);
     const display =
         seconds < 60
-            ? `${seconds} second${seconds === 1 ? '' : 's'}`
-            : `${Math.ceil(seconds / 60)} minute${seconds <= 60 ? '' : 's'}`;
+            ? t(
+                  'pitch-memory-seconds',
+                  { count: seconds },
+                  { one: '{count} second', other: '{count} seconds' }
+              )
+            : t(
+                  'pitch-memory-minutes',
+                  { count: minutes },
+                  { one: '{count} minute', other: '{count} minutes' }
+              );
 
     setPitchMemoryStatus(
-        `Recall opens in ${display}. Do not use a pitch reference.`
+        t(
+            'pitch-memory-recall',
+            { time: display },
+            'Recall opens in {time}. Do not use a pitch reference.'
+        )
     );
 }
 
@@ -1034,7 +1076,7 @@ function submitPitchMemoryResponse() {
 
     savePitchMemoryState();
     renderStats();
-    setPitchMemoryStatus('Trial complete.');
+    setPitchMemoryStatus(t('pitch-memory-complete', 'Trial complete.'));
     schedulePitchAdvance();
 }
 
@@ -1554,7 +1596,7 @@ function commitInterval(semitones) {
     renderPracticeResult(
         `${getIntervalExercise()}-result`,
         correct,
-        correctInterval.name
+        music.intervalName(correctInterval)
     );
     updateAdaptiveDifficulty(`interval-${trial.mode}`, correct);
 
@@ -1667,12 +1709,20 @@ function commitChordQuality(quality) {
     renderPracticeResult(
         'chord-quality-result',
         correct,
-        `${chord.quality[0].toUpperCase()}${chord.quality.slice(1)}`
+        music.chordQualityName(chord.quality)
     );
 
     renderPlayedNotes(
         'chord-quality-result',
-        `Notes: ${chord.playedNotes.map(music.noteNameFromMidi).join(', ')}`
+        t(
+            'chord-quality-notes',
+            {
+                notes: chord.playedNotes
+                    .map(music.noteNameFromMidi)
+                    .join(t('chord-quality-note-separator', ', ')),
+            },
+            'Notes: {notes}'
+        )
     );
 
     scheduleChordAdvance();
