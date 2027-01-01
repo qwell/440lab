@@ -1,14 +1,16 @@
-/* Tuner */
+/* Note buttons */
 
-.tuner-tuning-notes {
+.control-group.note-grid {
     display: grid;
-    grid-template-columns: repeat(var(--tuner-tuning-columns), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--note-grid-columns), minmax(0, 1fr));
 }
 
-.tuner-tuning-notes > button {
+.note-grid > button {
     min-width: 0;
     padding-inline: 0;
 }
+
+/* Tuner */
 
 .tuner-tuning-notes button.is-playing {
     border-color: var(--target);

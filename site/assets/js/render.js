@@ -2580,6 +2580,128 @@ function renderMatchIdentificationAnswers(selected = null) {
         .replaceChildren(...buttons);
 }
 
+function renderNoteGrid(container, buttons) {
+    const rows = Math.ceil(buttons.length / 4);
+    const columns = Math.ceil(buttons.length / rows);
+    container.style.setProperty('--note-grid-columns', String(columns));
+    container.replaceChildren(...buttons);
+}
+
+function matchMelodyNoteLabel(trial, degree) {
+    const note = music.noteNameFromMidi(trial.tonicMidi + degree, 'sharp');
+    if (trial.scale === 'chromatic') {
+        return note;
+    }
+    return t(
+        'match-melody-note-label',
+        { solfege: music.solfegeName(degree), note },
+        '{solfege} ({note})'
+    );
+}
+
+function renderMatchMelodyTrial() {
+    const trial = matchMelody.trial;
+    const slots = trial.responses.map((_, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        const number = document.createElement('span');
+        number.textContent = String(index + 1);
+        const value = document.createElement('span');
+        button.append(number, value);
+        button.addEventListener('click', () => selectMatchMelodySlot(index));
+        return button;
+    });
+    renderNoteGrid(getOutput('match-melody-sequence'), slots);
+
+    const answers = music.MELODY_SCALES[trial.scale].map((degree) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = matchMelodyNoteLabel(trial, degree);
+        button.addEventListener('click', () => enterMatchMelodyAnswer(degree));
+        return button;
+    });
+    renderNoteGrid(getOutput('match-melody-answers'), answers);
+    renderMatchMelodyResponses();
+}
+
+function renderMatchMelodyResult(count) {
+    const trial = matchMelody.trial;
+    const total = trial.notes.length;
+    renderPracticeResult(
+        'match-melody-result',
+        count === total,
+        t(
+            'match-melody-result',
+            { count, total },
+            '{count} of {total} notes correct'
+        )
+    );
+    const notes = trial.notes
+        .map((degree) => matchMelodyNoteLabel(trial, degree))
+        .join(t('match-melody-note-separator', ' → '));
+    renderPlayedNotes(
+        'match-melody-result',
+        t(
+            'match-melody-correct-sequence',
+            { notes },
+            'Correct sequence: {notes}'
+        )
+    );
+}
+
+function renderMatchMelodyPlaying(index) {
+    const slots = getOutput('match-melody-sequence').children;
+    for (const [position, button] of Array.from(slots).entries()) {
+        button.classList.toggle('is-playing', position === index);
+    }
+}
+
+function renderMatchMelodyResponses() {
+    const trial = matchMelody.trial;
+    const editable = trial.played && !trial.committed;
+    const slots = getOutput('match-melody-sequence').children;
+    trial.responses.forEach((degree, index) => {
+        const button = slots[index];
+        const active = editable && index === trial.activeSlot;
+        const number = index + 1;
+        const label =
+            degree === null ? null : matchMelodyNoteLabel(trial, degree);
+        button.lastElementChild.textContent = label ?? '•';
+        button.setAttribute(
+            'aria-label',
+            label === null
+                ? t(
+                      'match-melody-slot-empty',
+                      { number },
+                      'Note {number}, empty'
+                  )
+                : t(
+                      'match-melody-slot',
+                      { number, label },
+                      'Note {number}: {label}'
+                  )
+        );
+        button.setAttribute('aria-pressed', String(active));
+        button.disabled = !editable;
+        button.classList.toggle('is-target', active);
+        button.classList.toggle(
+            'is-correct',
+            trial.committed && degree === trial.notes[index]
+        );
+        button.classList.toggle(
+            'is-incorrect',
+            trial.committed && degree !== trial.notes[index]
+        );
+    });
+    for (const button of getOutput('match-melody-answers').children) {
+        button.disabled = !editable || trial.activeSlot === -1;
+    }
+    const hasInput = trial.responses.some((degree) => degree !== null);
+    getAction('match-melody-clear').disabled = !editable || !hasInput;
+    getAction('match-melody-submit').disabled =
+        !editable || trial.responses.includes(null);
+}
+
 function renderIntervalAnswers(selected = null, enabled = false) {
     const answerSemitones = interval.trial?.answerSemitones || [];
     const buttons = answerSemitones.map((semitones) => {
@@ -2743,13 +2865,7 @@ function renderTunerTunings(instrument) {
 }
 
 function renderTunerNotes(notes, accidental, play) {
-    const container = getOutput('tuner-tuning-notes');
-    container.replaceChildren();
-    const rows = Math.ceil(notes.length / 4);
-    const columns = Math.ceil(notes.length / rows);
-    container.style.setProperty('--tuner-tuning-columns', String(columns));
-
-    notes.forEach((midi) => {
+    const buttons = notes.map((midi) => {
         const button = document.createElement('button');
         const noteName = music.noteNameFromMidi(midi, accidental);
         button.type = 'button';
@@ -2761,8 +2877,9 @@ function renderTunerNotes(notes, accidental, play) {
         );
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => play(midi));
-        container.append(button);
+        return button;
     });
+    renderNoteGrid(getOutput('tuner-tuning-notes'), buttons);
     updateTunerNoteTitles();
 }
 

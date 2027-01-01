@@ -302,6 +302,14 @@ function readPracticeConfiguration(modes) {
                 octave: readSettingValue('match-identification-octave'),
                 timbre: readTimbreValue('match-identification'),
             },
+            melody: {
+                duration: readNumberSetting('match-melody-duration', 0.5),
+                key: readSettingValue('match-melody-key'),
+                length: readNumberSetting('match-melody-length', 4),
+                reference: readSettingValue('match-melody-reference'),
+                scale: readSettingValue('match-melody-scale'),
+                timbre: readTimbreValue('match-melody'),
+            },
         },
         interval: {
             direction: readSettingValue('shared-interval-direction'),
@@ -474,6 +482,11 @@ function syncSharedField(field) {
 
 function initializeEvents() {
     engine.audio.addPlaybackStateListener(updateScreenWakeLock);
+    engine.audio.addPlaybackStateListener((playing) => {
+        if (!playing) {
+            stopMatchMelodyHighlight();
+        }
+    });
     engine.addMicrophoneStateListener(updateScreenWakeLock);
     engine.addMicrophoneStateListener(renderMicrophoneState);
     addPitchMemoryDelayStateListener(updateScreenWakeLock);
@@ -900,6 +913,27 @@ function initializeEvents() {
                 );
             }
         });
+
+    for (const control of getSettings([
+        'match-melody-key',
+        'match-melody-length',
+        'match-melody-reference',
+        'match-melody-scale',
+    ])) {
+        control.addEventListener('change', () => newMatchMelodyTrial());
+    }
+    getSetting('match-melody-duration').addEventListener('change', (event) =>
+        normalizeNumberInput(event.currentTarget, 0.5)
+    );
+    getAction('match-melody-play').addEventListener(
+        'click',
+        playMatchMelodyTrial
+    );
+    getAction('match-melody-clear').addEventListener('click', clearMatchMelody);
+    getAction('match-melody-submit').addEventListener(
+        'click',
+        commitMatchMelody
+    );
 
     getAction('pitch-placement-play').addEventListener(
         'click',

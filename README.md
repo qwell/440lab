@@ -37,6 +37,7 @@ Live demo: [https://440lab.com/](https://440lab.com/)
     - Seek through playback and mute individual tracks
 - Practice identifying flat vs. sharp pitch
 - Identify chromatic notes by name without a reference
+- Transcribe short melodies using solfège and note names
 - Pick the correctly tuned target from multiple candidates
 - Identify melodic intervals in ascending or descending note pairs
 - Identify major, minor, diminished, and augmented chord qualities

@@ -381,6 +381,75 @@
     }
 }
 
+/* Melody dictation */
+
+.match-melody .note-grid {
+    align-items: stretch;
+    font-size: 12px;
+}
+
+.match-melody .note-grid > button,
+.match-melody-actions > button {
+    height: auto;
+    min-height: 32px;
+    overflow-wrap: anywhere;
+}
+
+.match-melody-actions > button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0;
+}
+
+.match-melody-sequence > button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding-block: 4px;
+
+    border: 0;
+    border-bottom: 2px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    line-height: 1.2;
+}
+
+.match-melody-sequence > button > :first-child {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.match-melody-sequence > button.is-target {
+    border-bottom-color: var(--target);
+    color: var(--target);
+}
+
+.match-melody-sequence > button.is-correct {
+    border-bottom-color: var(--correct);
+    color: var(--correct);
+    opacity: 1;
+}
+
+.match-melody-sequence > button.is-incorrect {
+    border-bottom-color: var(--incorrect);
+    color: var(--incorrect);
+    opacity: 1;
+}
+
+.match-melody-sequence > button.is-playing {
+    background: var(--target-background);
+    color: var(--target);
+}
+
+.match-melody-sequence > button.is-playing > :first-child {
+    color: inherit;
+    font-weight: 600;
+}
+
+.match-melody .practice-result {
+    white-space: normal;
+}
+
 /* Answers */
 
 .answer-option.is-correct {

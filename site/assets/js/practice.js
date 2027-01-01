@@ -100,10 +100,9 @@ function newTrial() {
             newPitchMemoryTrial();
             break;
         case 'match/target':
-            newMatchTargetTrial();
-            break;
         case 'match/identification':
-            newMatchIdentificationTrial(true);
+        case 'match/melody':
+            newMatchTrial(true);
             break;
         case 'interval/recognition':
             newIntervalRecognitionTrial(true);
@@ -1141,10 +1140,16 @@ function restorePitchMemoryState() {
 // Match
 
 function newMatchTrial(playImmediately = false) {
-    if (practiceConfiguration().modes.match === 'identification') {
-        newMatchIdentificationTrial(playImmediately);
-    } else {
-        newMatchTargetTrial();
+    switch (practiceConfiguration().modes.match) {
+        case 'identification':
+            newMatchIdentificationTrial(playImmediately);
+            break;
+        case 'melody':
+            newMatchMelodyTrial(playImmediately);
+            break;
+        case 'target':
+            newMatchTargetTrial();
+            break;
     }
 }
 
@@ -1159,17 +1164,8 @@ function scheduleMatchAdvance() {
 }
 
 function updateMatchMode() {
-    const mode = practiceConfiguration().modes.match;
     updateModePanels('match');
-
-    stopAllAudio();
-    cancelMatchAdvance();
-
-    if (mode === 'identification') {
-        newMatchIdentificationTrial();
-    } else {
-        newMatchTargetTrial();
-    }
+    newMatchTrial();
 }
 
 // Match: target
@@ -1397,6 +1393,170 @@ function commitMatchIdentification(pitchClass) {
     const selectedMidi =
         trial.midi - (trial.midi % music.SEMITONES_PER_OCTAVE) + pitchClass;
     playMatchIdentificationNote(selectedMidi);
+    scheduleMatchAdvance();
+}
+
+// Match: melody
+
+const matchMelody = { trial: null, frame: null };
+
+function generateMelodySequence(scale, length) {
+    const degrees = music.MELODY_SCALES[scale];
+    const notes = [];
+    for (let index = 0; index < length; index += 1) {
+        // Allow a repeated note, but never three in a row.
+        const previous = notes[index - 1];
+        const choices =
+            index >= 2 && previous === notes[index - 2]
+                ? degrees.filter((degree) => degree !== previous)
+                : degrees;
+        notes.push(choices[Math.floor(Math.random() * choices.length)]);
+    }
+    return notes;
+}
+
+function newMatchMelodyTrial(playImmediately = false) {
+    cancelMatchAdvance();
+    stopAllAudio();
+    const { key, length, reference, scale } =
+        practiceConfiguration().match.melody;
+    const keyOffset =
+        key === 'random'
+            ? Math.floor(Math.random() * music.SEMITONES_PER_OCTAVE)
+            : 0;
+    matchMelody.trial = {
+        tonicMidi: music.MIDI_NOTES.C4 + keyOffset,
+        reference,
+        scale,
+        notes: generateMelodySequence(scale, length),
+        responses: Array(length).fill(null),
+        activeSlot: 0,
+        played: false,
+        committed: false,
+    };
+    clearPracticeResult('match-melody-result');
+    renderMatchMelodyTrial();
+    if (playImmediately) {
+        playMatchMelodyTrial();
+    }
+}
+
+function matchMelodyPlaybackNotes(trial, duration) {
+    const { tonicMidi, reference } = trial;
+    const notes = [];
+    let delaySeconds = 0;
+    // Leave a short gap after each reference sound before the next note.
+    if (reference === 'cadence' || reference === 'chord') {
+        for (const degree of music.CHORD_QUALITIES.major) {
+            notes.push({
+                midi: tonicMidi + degree,
+                duration: 0.6,
+                volume: 0.55,
+            });
+        }
+        delaySeconds = 0.8;
+    }
+    if (reference === 'cadence' || reference === 'tonic') {
+        notes.push({
+            midi: tonicMidi,
+            duration: reference === 'cadence' ? 0.45 : 0.55,
+            delaySeconds,
+            volume: 0.9,
+        });
+        delaySeconds = reference === 'cadence' ? 1.45 : 0.8;
+    }
+    trial.notes.forEach((degree, index) => {
+        notes.push({
+            midi: tonicMidi + degree,
+            duration,
+            delaySeconds: delaySeconds + index * duration * 1.15,
+        });
+    });
+    return notes;
+}
+
+function highlightMatchMelodyNotes(notes) {
+    const start = engine.audio.currentTime();
+    const last = notes.at(-1);
+    let playing = -1;
+
+    function draw() {
+        const elapsed = engine.audio.currentTime() - start;
+        const index = notes.findIndex(
+            ({ delaySeconds, duration }) =>
+                elapsed >= delaySeconds && elapsed < delaySeconds + duration
+        );
+        if (index !== playing) {
+            playing = index;
+            renderMatchMelodyPlaying(index);
+        }
+        matchMelody.frame =
+            elapsed < last.delaySeconds + last.duration
+                ? requestAnimationFrame(draw)
+                : null;
+    }
+
+    matchMelody.frame = requestAnimationFrame(draw);
+}
+
+function stopMatchMelodyHighlight() {
+    if (matchMelody.frame !== null) {
+        cancelAnimationFrame(matchMelody.frame);
+        matchMelody.frame = null;
+        renderMatchMelodyPlaying(-1);
+    }
+}
+
+function playMatchMelodyTrial() {
+    cancelMatchAdvance();
+    stopAllAudio();
+    const trial = matchMelody.trial;
+    const { duration, timbre } = practiceConfiguration().match.melody;
+    const notes = matchMelodyPlaybackNotes(trial, duration);
+    playPracticeNotes(notes, timbre, () => {
+        highlightMatchMelodyNotes(notes.slice(-trial.notes.length));
+        trial.played = true;
+        renderMatchMelodyResponses();
+    });
+}
+
+function selectMatchMelodySlot(index) {
+    matchMelody.trial.activeSlot = index;
+    renderMatchMelodyResponses();
+}
+
+function enterMatchMelodyAnswer(degree) {
+    const { activeSlot, responses } = matchMelody.trial;
+    const replacing = responses[activeSlot] !== null;
+    responses[activeSlot] = degree;
+    const next =
+        replacing && activeSlot + 1 < responses.length
+            ? activeSlot + 1
+            : responses.indexOf(null, activeSlot + 1);
+    selectMatchMelodySlot(next === -1 ? responses.indexOf(null) : next);
+}
+
+function clearMatchMelody() {
+    matchMelody.trial.responses.fill(null);
+    selectMatchMelodySlot(0);
+}
+
+function commitMatchMelody() {
+    const trial = matchMelody.trial;
+    if (!trial.played || trial.committed || trial.responses.includes(null)) {
+        return;
+    }
+    engine.audio.stopTransient();
+    trial.committed = true;
+    const correctCount = trial.notes.filter(
+        (degree, index) => degree === trial.responses[index]
+    ).length;
+    const correct = correctCount === trial.notes.length;
+    engine.updateStats(engine.stats.match.melody, { correct });
+    renderStats();
+    renderMatchMelodyResponses();
+    renderMatchMelodyResult(correctCount);
+    focusVisibleModuleAction('match', 'new');
     scheduleMatchAdvance();
 }
 

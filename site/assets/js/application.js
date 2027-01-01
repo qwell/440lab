@@ -276,7 +276,7 @@ const sectionViewOptions = {
     rhythm: ['metronome', 'sheet'],
     midi: ['sheet', 'piano-roll'],
     pitch: ['placement', 'memory'],
-    match: ['target', 'identification'],
+    match: ['target', 'identification', 'melody'],
     interval: ['recognition', 'construction'],
     chord: ['quality'],
 };

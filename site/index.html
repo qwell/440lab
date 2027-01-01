@@ -175,7 +175,7 @@
                         "@type": "WebPageElement",
                         "@id": "https://440lab.com/#match",
                         "name": "Match",
-                        "description": "Ear-training exercises for matching a target pitch and identifying chromatic note names without a reference.",
+                        "description": "Ear-training exercises for matching a target pitch, identifying chromatic note names without a reference, and transcribing short melodies.",
                         "isPartOf": {
                             "@id": "https://440lab.com/#webpage"
                         }
@@ -273,12 +273,13 @@
                         ],
                         "inLanguage": "en",
                         "applicationCategory": "EducationalApplication",
-                        "applicationSubCategory": "Music tuner, interactive metronome, MIDI playback and visualization, sheet-music reading, absolute-pitch identification, pitch and interval training, chord ear training, and pitch-memory testing",
+                        "applicationSubCategory": "Music tuner, interactive metronome, MIDI playback and visualization, sheet-music reading, absolute-pitch identification, melody dictation, pitch and interval training, chord ear training, and pitch-memory testing",
                         "learningResourceType": "Interactive music training application",
                         "teaches": [
                             "Pitch matching",
                             "Pitch discrimination",
                             "Identifying chromatic note names without a reference",
+                            "Recognizing melodies by ear using solfège and note names",
                             "Recognizing flat and sharp intonation",
                             "Intonation",
                             "Relative pitch",
@@ -295,6 +296,7 @@
                             "Recognizing flat and sharp intonation",
                             "Absolute-pitch note identification",
                             "Target-pitch identification",
+                            "Melody dictation",
                             "Intonation accuracy",
                             "Rhythm attack and release timing",
                             "Reading whole, half, quarter, eighth, and sixteenth notes",
@@ -418,6 +420,8 @@
                             "relative pitch",
                             "absolute pitch",
                             "note identification",
+                            "melody dictation",
+                            "solfège",
                             "musical intervals",
                             "chord ear training",
                             "chord quality",
@@ -452,6 +456,7 @@
                             "Flat and sharp pitch ear training",
                             "Match: chromatic note identification without a reference",
                             "Match: target-pitch identification",
+                            "Match: melody dictation with solfège and note names for major and major pentatonic scales, and note names for the chromatic scale",
                             "Melodic interval ear training",
                             "Major, minor, diminished, and augmented chord-quality identification",
                             "Generated-tone absolute pitch-memory tests",
@@ -845,6 +850,16 @@
                                 Identification
                             </button>
                         </li>
+                        <li>
+                            <button
+                                data-i18n="match-melody-name"
+                                type="button"
+                                data-nav-section="match"
+                                data-nav-mode="melody"
+                            >
+                                Melody dictation
+                            </button>
+                        </li>
                     </ul>
                 </li>
 
@@ -959,7 +974,7 @@
                             </div>
                         </div>
                         <div
-                            class="control-group tuner-tuning-notes"
+                            class="control-group note-grid tuner-tuning-notes"
                             data-output="tuner-tuning-notes"
                             role="group"
                             data-i18n-aria-label="tuner-tuning-notes"
@@ -3515,6 +3530,341 @@
                                     max="10"
                                     step="0.1"
                                     value="1.0"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div data-mode-panel="melody" hidden>
+                    <h3 data-i18n="match-melody-instructions" class="blurb">
+                        Listen to the melody and enter its notes in order. By
+                        default, you hear a chord followed by 'Do' before the
+                        melody begins. Leave the reference out of your answer.
+                        Select a slot to change a note.
+                    </h3>
+                    <div class="practice practice-content-column match-melody">
+                        <div class="practice-buttons">
+                            <button
+                                class="icon-button"
+                                data-action="match-melody-play"
+                                type="button"
+                                data-i18n-aria-label="match-melody-play"
+                                aria-label="Play melody"
+                                data-i18n-title="action-play"
+                                title="Play"
+                            >
+                                <span aria-hidden="true">▶</span>
+                            </button>
+
+                            <button
+                                class="icon-button"
+                                data-action="global-stop"
+                                type="button"
+                                data-i18n-aria-label="match-melody-stop"
+                                aria-label="Stop melody"
+                                data-i18n-title="action-stop"
+                                title="Stop"
+                            >
+                                <span aria-hidden="true">■</span>
+                            </button>
+
+                            <button
+                                class="icon-button auto-refresh"
+                                data-action="match-melody-new"
+                                type="button"
+                                data-i18n-aria-label="match-melody-new-and-play"
+                                aria-label="New melody and play"
+                                data-i18n-title="match-melody-new-and-play"
+                                title="New melody and play"
+                            >
+                                <span aria-hidden="true">↻</span>
+                            </button>
+                        </div>
+
+                        <div
+                            class="control-group note-grid match-melody-sequence"
+                            data-output="match-melody-sequence"
+                            role="group"
+                            data-i18n-aria-label="match-melody-sequence"
+                            aria-label="Your melody"
+                        ></div>
+                        <div
+                            class="control-group note-grid"
+                            data-output="match-melody-answers"
+                            role="group"
+                            data-i18n-aria-label="match-melody-answers"
+                            aria-label="Choose a note"
+                        ></div>
+                        <div class="control-group match-melody-actions">
+                            <button
+                                data-action="match-melody-clear"
+                                data-i18n="action-clear"
+                                type="button"
+                                disabled
+                            >
+                                Clear
+                            </button>
+                            <button
+                                data-action="match-melody-submit"
+                                data-i18n="match-melody-check"
+                                type="button"
+                                disabled
+                            >
+                                Check
+                            </button>
+                        </div>
+                        <div
+                            class="practice-result"
+                            data-output="match-melody-result"
+                            aria-live="polite"
+                        ></div>
+
+                        <dl class="practice-stats">
+                            <div class="stats-with-action">
+                                <dt data-i18n="stats-streak">Streak</dt>
+                                <dd>
+                                    <strong data-output="match-melody-streak"
+                                        >0</strong
+                                    >
+                                    <button
+                                        data-i18n="action-clear"
+                                        class="link-button"
+                                        data-action="match-melody-stats-clear"
+                                        type="button"
+                                        data-i18n-title="match-melody-clear-statistics"
+                                        title="Clear melody dictation statistics"
+                                    >
+                                        Clear
+                                    </button>
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt data-i18n="stats-accuracy">Accuracy</dt>
+                                <dd data-output="match-melody-accuracy">0%</dd>
+                            </div>
+                            <div>
+                                <dt data-i18n="stats-best">Best</dt>
+                                <dd data-output="match-melody-best">--</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-heading"
+                            class="settings-heading"
+                        >
+                            Settings
+                        </h3>
+                        <div class="field">
+                            <label
+                                data-i18n="match-melody-settings-length"
+                                for="match-melody-length"
+                                >Number of notes</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-length"
+                                    data-setting="match-melody-length"
+                                >
+                                    <option value="3">3</option>
+                                    <option value="4" selected>4</option>
+                                    <option value="6">6</option>
+                                    <option value="8">8</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="match-melody-scale">
+                                <span data-i18n="match-melody-settings-scale"
+                                    >Scale</span
+                                >
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="match-melody-settings-scale-help"
+                                    aria-label="Major uses seven notes. Major pentatonic leaves out 'Fa' and 'Ti'. Chromatic uses all twelve notes."
+                                    >ⓘ</span
+                                >
+                            </label>
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-scale"
+                                    data-setting="match-melody-scale"
+                                >
+                                    <option
+                                        data-i18n="settings-value-scale-major"
+                                        value="major"
+                                    >
+                                        major
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-scale-pentatonic"
+                                        value="pentatonic"
+                                    >
+                                        major pentatonic
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-scale-chromatic"
+                                        value="chromatic"
+                                    >
+                                        chromatic
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="match-melody-key">
+                                <span data-i18n="match-melody-settings-key"
+                                    >Key</span
+                                >
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="match-melody-settings-key-help"
+                                    aria-label="The key sets the pitch of 'Do'. In C, 'Do' is C4. Random picks a key for each new melody. The melody can begin on any note in the scale."
+                                    >ⓘ</span
+                                >
+                            </label>
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-key"
+                                    data-setting="match-melody-key"
+                                >
+                                    <option value="C">C</option>
+                                    <option
+                                        data-i18n="settings-value-key-random"
+                                        value="random"
+                                    >
+                                        random
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="match-melody-reference">
+                                <span
+                                    data-i18n="match-melody-settings-reference"
+                                    >Reference</span
+                                >
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="match-melody-settings-reference-help"
+                                    aria-label="Hear a chord followed by 'Do', just the chord, or just 'Do'. The reference sets the pitch before the melody begins. Leave it out of your answer."
+                                    >ⓘ</span
+                                >
+                            </label>
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-reference"
+                                    data-setting="match-melody-reference"
+                                >
+                                    <option
+                                        data-i18n="settings-value-reference-cadence"
+                                        value="cadence"
+                                    >
+                                        chord + Do
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-reference-chord"
+                                        value="chord"
+                                    >
+                                        chord
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-reference-tonic"
+                                        value="tonic"
+                                    >
+                                        Do
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="match-melody-timbre"
+                                ><span data-i18n="settings-timbre">Timbre</span>
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
+                                    >ⓘ</span
+                                >
+                            </label>
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="match-melody"
+                                >
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="match-melody-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="match-melody-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label
+                                data-i18n="settings-note-duration"
+                                for="match-melody-duration"
+                                >Note duration (seconds)</label
+                            >
+                            <div class="control-row">
+                                <input
+                                    id="match-melody-duration"
+                                    data-setting="match-melody-duration"
+                                    type="number"
+                                    min="0.2"
+                                    max="2.0"
+                                    step="0.1"
+                                    value="0.5"
                                 />
                             </div>
                         </div>

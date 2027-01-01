@@ -99,6 +99,7 @@ function defaultStats(module = null, mode = null, type = null) {
         case 'match':
             return {
                 identification: defaultStats('match', 'identification'),
+                melody: defaultStats('match', 'melody'),
                 target: defaultStats('match', 'target'),
             };
         case 'pitch':
@@ -119,6 +120,7 @@ function defaultStats(module = null, mode = null, type = null) {
         case 'interval/construction':
         case 'interval/recognition':
         case 'match/identification':
+        case 'match/melody':
             return { ...base, bestStreak: null };
 
         case 'pitch/memory/interference':

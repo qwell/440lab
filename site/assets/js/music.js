@@ -156,6 +156,22 @@ const TUNER_TUNING_NAMES = {
     'standard-paired': 'standard (paired)',
 };
 
+const MELODY_SCALES = {
+    major: [0, 2, 4, 5, 7, 9, 11],
+    pentatonic: [0, 2, 4, 7, 9],
+    chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+};
+
+const SOLFEGE_NAMES = {
+    0: ['do', 'Do'],
+    2: ['re', 'Re'],
+    4: ['mi', 'Mi'],
+    5: ['fa', 'Fa'],
+    7: ['so', 'So'],
+    9: ['la', 'La'],
+    11: ['ti', 'Ti'],
+};
+
 const TUNER_REFERENCE_NOTES = [
     MIDI_NOTES.A4,
     MIDI_NOTES['A#4'],
@@ -422,6 +438,11 @@ const TUNER_INSTRUMENTS = [
 
 const MIDI_PERCUSSION_CHANNEL = 9;
 
+function solfegeName(degree) {
+    const [id, name] = SOLFEGE_NAMES[degree];
+    return t(`solfege-${id}`, name);
+}
+
 function intervalName(interval) {
     return t(`interval-name-${interval.semitones}`, interval.name);
 }
@@ -501,6 +522,7 @@ const music = Object.freeze({
     noteNameFromMidi,
     pitchClassFromMidi,
     pitchClassName,
+    solfegeName,
 
     CENTS_PER_OCTAVE,
     DEFAULT_A4_FREQUENCY,
@@ -512,6 +534,7 @@ const music = Object.freeze({
 
     CHORD_QUALITIES,
     INTERVALS,
+    MELODY_SCALES,
     MIDI_PERCUSSION_CHANNEL,
     TUNER_INSTRUMENTS,
     TUNER_TUNING_NAMES,
