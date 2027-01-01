@@ -270,10 +270,10 @@ function readPracticeRange(prefix, defaultMinimum, defaultMaximum) {
 function readPracticeConfiguration(modes) {
     return {
         adaptive: readSettingValue('shared-adaptive') === 'on',
+        duration: readNumberSetting('shared-duration', 0.7),
         modes,
         pitch: {
             placement: {
-                duration: readNumberSetting('pitch-placement-duration', 1),
                 interval: Number(readSettingValue('pitch-placement-interval')),
                 range: readPracticeRange('pitch-placement', 10, 50),
                 rootMidi: Number(readNoteValue('pitch-placement')),
@@ -292,18 +292,15 @@ function readPracticeConfiguration(modes) {
         match: {
             target: {
                 count: Math.round(readNumberSetting('match-target-count', 7)),
-                duration: readNumberSetting('match-target-duration', 1),
                 range: readPracticeRange('match-target', 10, 50),
                 targetMidi: Number(readNoteValue('match-target')),
                 timbre: readTimbreValue('match-target'),
             },
             identification: {
-                duration: readNumberSetting('match-identification-duration', 1),
                 octave: readSettingValue('match-identification-octave'),
                 timbre: readTimbreValue('match-identification'),
             },
             melody: {
-                duration: readNumberSetting('match-melody-duration', 0.5),
                 key: readSettingValue('match-melody-key'),
                 length: readNumberSetting('match-melody-length', 4),
                 reference: readSettingValue('match-melody-reference'),
@@ -313,7 +310,6 @@ function readPracticeConfiguration(modes) {
         },
         interval: {
             direction: readSettingValue('shared-interval-direction'),
-            duration: readNumberSetting('shared-interval-duration', 0.7),
             level: readSettingValue('shared-interval-set'),
             levels: readSettingOptions('shared-interval-set'),
             timbre: {
@@ -856,18 +852,7 @@ function initializeEvents() {
         saveCurrentSettings();
     });
 
-    getSetting('pitch-placement-duration').addEventListener(
-        'change',
-        (event) => {
-            normalizeNumberInput(event.currentTarget, 1);
-        }
-    );
-
-    getSetting('match-target-duration').addEventListener('change', (event) => {
-        normalizeNumberInput(event.currentTarget, 1);
-    });
-
-    for (const control of getSettings('shared-interval-duration')) {
+    for (const control of getSettings('shared-duration')) {
         control.addEventListener('change', (event) => {
             normalizeNumberInput(event.currentTarget, 0.7);
             syncSharedField(event.currentTarget);
@@ -897,10 +882,6 @@ function initializeEvents() {
         'change',
         newMatchIdentificationTrial
     );
-    getSetting('match-identification-duration').addEventListener(
-        'change',
-        (event) => normalizeNumberInput(event.currentTarget, 1)
-    );
     document
         .querySelector('[data-match-identification-answers]')
         .addEventListener('click', (event) => {
@@ -922,9 +903,6 @@ function initializeEvents() {
     ])) {
         control.addEventListener('change', () => newMatchMelodyTrial());
     }
-    getSetting('match-melody-duration').addEventListener('change', (event) =>
-        normalizeNumberInput(event.currentTarget, 0.5)
-    );
     getAction('match-melody-play').addEventListener(
         'click',
         playMatchMelodyTrial

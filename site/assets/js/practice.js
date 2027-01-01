@@ -371,7 +371,9 @@ function playPitchPlacementTrial() {
     const { rootFrequency, correctTargetFrequency, mistuneCents } =
         pitchPlacement.trial;
 
-    const { timbre, duration } = practiceConfiguration().pitch.placement;
+    const configuration = practiceConfiguration();
+    const { duration } = configuration;
+    const { timbre } = configuration.pitch.placement;
 
     const targetFrequency = music.frequencyFromCents(
         correctTargetFrequency,
@@ -795,8 +797,13 @@ function schedulePitchMemoryResponse() {
     );
 }
 
-function pitchMemoryInterferenceNotes(random, count, targetFrequency) {
-    const notes = [{ frequency: targetFrequency, duration: 1.2, volume: 0.8 }];
+function pitchMemoryInterferenceNotes(
+    random,
+    count,
+    targetFrequency,
+    duration
+) {
+    const notes = [{ frequency: targetFrequency, duration, volume: 0.8 }];
     for (let index = 0; index < count; index += 1) {
         let frequency = randomPitchMemoryFrequency(random);
 
@@ -806,16 +813,16 @@ function pitchMemoryInterferenceNotes(random, count, targetFrequency) {
 
         notes.push({
             frequency,
-            duration: 0.12,
+            duration,
             stream: index + 1,
             volume: 0.7,
-            delaySeconds: 1.45 + index * 0.18,
+            delaySeconds: duration + 0.25 + index * (duration + 0.06),
         });
     }
     return notes;
 }
 
-function pitchMemoryMelodyNotes(random, startingFrequency) {
+function pitchMemoryMelodyNotes(random, startingFrequency, duration) {
     const intervals = [0];
     let semitones = 0;
 
@@ -830,9 +837,9 @@ function pitchMemoryMelodyNotes(random, startingFrequency) {
     return intervals.map((interval, index) => ({
         frequency:
             startingFrequency * 2 ** (interval / music.SEMITONES_PER_OCTAVE),
-        duration: 0.3,
+        duration,
         volume: 0.75,
-        delaySeconds: index * 0.38,
+        delaySeconds: index * (duration + 0.08),
     }));
 }
 
@@ -861,21 +868,25 @@ function playPitchMemoryStimulus() {
     randomPitchMemoryFrequency(random);
 
     const novel = trial.type === 'novel';
+    const { duration } = practiceConfiguration();
     const notes = novel
-        ? pitchMemoryMelodyNotes(random, trial.targetFrequency)
+        ? pitchMemoryMelodyNotes(random, trial.targetFrequency, duration)
         : pitchMemoryInterferenceNotes(
               random,
               conditionValue,
-              trial.targetFrequency
+              trial.targetFrequency,
+              duration
           );
-    const playbackSeconds = novel ? 3 : 1.45 + conditionValue * 0.18;
+    const last = notes.at(-1);
+    const playbackSeconds = (last.delaySeconds ?? 0) + last.duration;
 
     playPracticeNotes(notes, trial.timbre, () => {
         const startedAt = Date.now();
         trial.state = 'waiting';
         notifyPitchMemoryDelayStateChange();
         trial.encodedAt = startedAt;
-        trial.encodingEndsAt = startedAt + (novel ? 3000 : 1200);
+        trial.encodingEndsAt =
+            startedAt + (novel ? playbackSeconds : duration) * 1000;
         trial.availableAt =
             startedAt + (playbackSeconds + (novel ? conditionValue : 0)) * 1000;
         pitchMemory.replayTimer = window.setTimeout(() => {
@@ -1266,12 +1277,11 @@ function playMatchTargetAnswer(index) {
     stopAllAudio();
 
     answer.played = true;
-    const configuration = practiceConfiguration().match.target;
+    const configuration = practiceConfiguration();
+    const { duration } = configuration;
+    const { timbre } = configuration.match.target;
 
-    playPracticeNotes(
-        [{ frequency: answer.frequency, duration: configuration.duration }],
-        configuration.timbre
-    );
+    playPracticeNotes([{ frequency: answer.frequency, duration }], timbre);
 
     if (matchTarget.committed) {
         return;
@@ -1322,11 +1332,10 @@ function commitMatchTargetAnswer(index) {
 const matchIdentification = { trial: null };
 
 function playMatchIdentificationNote(midi) {
-    const configuration = practiceConfiguration().match.identification;
-    playPracticeNotes(
-        [{ midi, duration: configuration.duration }],
-        configuration.timbre
-    );
+    const configuration = practiceConfiguration();
+    const { duration } = configuration;
+    const { timbre } = configuration.match.identification;
+    playPracticeNotes([{ midi, duration }], timbre);
 }
 
 function newMatchIdentificationTrial(playImmediately = false) {
@@ -1450,20 +1459,20 @@ function matchMelodyPlaybackNotes(trial, duration) {
         for (const degree of music.CHORD_QUALITIES.major) {
             notes.push({
                 midi: tonicMidi + degree,
-                duration: 0.6,
+                duration,
                 volume: 0.55,
             });
         }
-        delaySeconds = 0.8;
+        delaySeconds = duration + 0.2;
     }
     if (reference === 'cadence' || reference === 'tonic') {
         notes.push({
             midi: tonicMidi,
-            duration: reference === 'cadence' ? 0.45 : 0.55,
+            duration,
             delaySeconds,
             volume: 0.9,
         });
-        delaySeconds = reference === 'cadence' ? 1.45 : 0.8;
+        delaySeconds += duration + (reference === 'cadence' ? 0.2 : 0.25);
     }
     trial.notes.forEach((degree, index) => {
         notes.push({
@@ -1511,7 +1520,9 @@ function playMatchMelodyTrial() {
     cancelMatchAdvance();
     stopAllAudio();
     const trial = matchMelody.trial;
-    const { duration, timbre } = practiceConfiguration().match.melody;
+    const configuration = practiceConfiguration();
+    const { duration } = configuration;
+    const { timbre } = configuration.match.melody;
     const notes = matchMelodyPlaybackNotes(trial, duration);
     playPracticeNotes(notes, timbre, () => {
         highlightMatchMelodyNotes(notes.slice(-trial.notes.length));
@@ -1683,7 +1694,7 @@ function playIntervalTrial() {
 
     const trial = interval.trial;
     const configuration = practiceConfiguration();
-    const duration = configuration.interval.duration;
+    const { duration } = configuration;
     const timbre = configuration.interval.timbre[configuration.modes.interval];
 
     playPracticeNotes(
@@ -1793,7 +1804,9 @@ function playChordTrial() {
     cancelChordAdvance();
     stopAllAudio();
 
-    const { timbre, playback } = practiceConfiguration().chord.quality;
+    const configuration = practiceConfiguration();
+    const { duration } = configuration;
+    const { timbre, playback } = configuration.chord.quality;
     const sequential = playback !== 'together';
     const intervals = [...music.CHORD_QUALITIES[chord.quality]];
 
@@ -1808,9 +1821,9 @@ function playChordTrial() {
     playPracticeNotes(
         chord.playedNotes.map((midi, index) => ({
             midi,
-            duration: sequential ? 0.7 : 1.2,
+            duration,
             volume: timbre === 'sine' || timbre === 'triangle' ? 0.55 : 0.65,
-            delaySeconds: sequential ? index * 0.35 : 0,
+            delaySeconds: sequential ? index * duration : 0,
         })),
         timbre
     );

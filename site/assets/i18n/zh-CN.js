@@ -504,8 +504,6 @@ languages.get('zh-CN').messages = {
     'settings-clef': '谱号',
     'settings-direction': '方向',
     'settings-distractors': '干扰音数量',
-    'settings-duration': '音长（秒）',
-    'settings-heading': '设置',
     'settings-instrument': '乐器',
     'settings-interval': '音程',
     'settings-interval-set': '音程集合',
@@ -520,6 +518,7 @@ languages.get('zh-CN').messages = {
     'settings-playback': '播放方式',
     'settings-range': '偏差范围（音分）',
     'settings-recall-after': '回忆延迟',
+    'settings-shared-heading': '共享设置',
     'settings-soundfont': 'SoundFont 音色库',
     'settings-timbre': '音色',
     'settings-timbre-help':
@@ -530,6 +529,7 @@ languages.get('zh-CN').messages = {
     'settings-time-signature': '拍号',
     'settings-time-signature-help':
         '设置每小节的拍数与律动分组方式，首拍带有重音。如 6/8 等复拍子每 3 个八分音符为一大拍。',
+    'settings-tool-heading': '工具设置',
     'settings-type': '类型',
     'settings-value-adaptive-off': '关闭',
     'settings-value-adaptive-on': '开启',

@@ -1148,10 +1148,10 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
                         </h3>
                         <div class="field">
                             <label for="tuner-tuning-timbre">
@@ -1213,7 +1213,15 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
 
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
+                        </h3>
                         <div class="field">
                             <label
                                 data-i18n="settings-soundfont"
@@ -1366,10 +1374,10 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-shared-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label for="rhythm-metronome-bpm">
@@ -1406,6 +1414,7 @@
                                 </button>
                             </div>
                         </div>
+
                         <div class="field">
                             <label for="rhythm-metronome-time-signature">
                                 <span data-i18n="settings-time-signature"
@@ -1601,10 +1610,141 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
+                        </h3>
+                        <div class="field">
+                            <label for="rhythm-sheet-note-values">
+                                <span data-i18n="settings-note-values"
+                                    >Note values</span
+                                >
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="rhythm-sheet-settings-note-values-help"
+                                    aria-label="All uses whole, half, quarter, eighth, and sixteenth notes and rests. All + dotted may also use dotted quarter and half values. A dot adds half the note's duration."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+                            <div class="control-row">
+                                <select
+                                    id="rhythm-sheet-note-values"
+                                    data-setting="rhythm-sheet-note-values"
+                                >
+                                    <option
+                                        data-i18n="settings-value-note-values-all"
+                                        value="all"
+                                        selected
+                                    >
+                                        all
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-note-values-all-dotted"
+                                        value="all-dotted"
+                                    >
+                                        all + dotted
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-bars"
+                                for="rhythm-sheet-bars"
+                                >Bars</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="rhythm-sheet-bars"
+                                    data-setting="rhythm-sheet-bars"
+                                >
+                                    <option value="2">2</option>
+                                    <option value="4" selected>4</option>
+                                    <option value="6">6</option>
+                                    <option value="8">8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-clef"
+                                for="rhythm-sheet-clef"
+                                >Clef</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="rhythm-sheet-clef"
+                                    data-setting="rhythm-sheet-clef"
+                                >
+                                    <option
+                                        data-i18n="settings-value-clef-treble"
+                                        value="treble"
+                                        selected
+                                    >
+                                        treble
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-clef-bass"
+                                        value="bass"
+                                    >
+                                        bass
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-clef-alto"
+                                        value="alto"
+                                    >
+                                        alto
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-clef-tenor"
+                                        value="tenor"
+                                    >
+                                        tenor
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-pitches"
+                                for="rhythm-sheet-pitches"
+                                >Pitches</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="rhythm-sheet-pitches"
+                                    data-setting="rhythm-sheet-pitches"
+                                >
+                                    <option
+                                        data-i18n="settings-value-pitches-natural"
+                                        value="natural"
+                                        selected
+                                    >
+                                        natural
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-pitches-chromatic"
+                                        value="chromatic"
+                                    >
+                                        chromatic
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label for="rhythm-sheet-bpm">
@@ -1687,125 +1827,6 @@
                                     <option value="12/8">12/8 - 𝅘𝅥.</option>
                                     <option value="5/4">5/4 - 𝅘𝅥</option>
                                     <option value="7/8">7/8 - 𝅘𝅥𝅮</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label for="rhythm-sheet-note-values">
-                                <span data-i18n="settings-note-values"
-                                    >Note values</span
-                                >
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="rhythm-sheet-settings-note-values-help"
-                                    aria-label="All uses whole, half, quarter, eighth, and sixteenth notes and rests. All + dotted may also use dotted quarter and half values. A dot adds half the note's duration."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-                            <div class="control-row">
-                                <select
-                                    id="rhythm-sheet-note-values"
-                                    data-setting="rhythm-sheet-note-values"
-                                >
-                                    <option
-                                        data-i18n="settings-value-note-values-all"
-                                        value="all"
-                                        selected
-                                    >
-                                        all
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-note-values-all-dotted"
-                                        value="all-dotted"
-                                    >
-                                        all + dotted
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label
-                                data-i18n="settings-bars"
-                                for="rhythm-sheet-bars"
-                                >Bars</label
-                            >
-                            <div class="control-row">
-                                <select
-                                    id="rhythm-sheet-bars"
-                                    data-setting="rhythm-sheet-bars"
-                                >
-                                    <option value="2">2</option>
-                                    <option value="4" selected>4</option>
-                                    <option value="6">6</option>
-                                    <option value="8">8</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label
-                                data-i18n="settings-clef"
-                                for="rhythm-sheet-clef"
-                                >Clef</label
-                            >
-                            <div class="control-row">
-                                <select
-                                    id="rhythm-sheet-clef"
-                                    data-setting="rhythm-sheet-clef"
-                                >
-                                    <option
-                                        data-i18n="settings-value-clef-treble"
-                                        value="treble"
-                                        selected
-                                    >
-                                        treble
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-clef-bass"
-                                        value="bass"
-                                    >
-                                        bass
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-clef-alto"
-                                        value="alto"
-                                    >
-                                        alto
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-clef-tenor"
-                                        value="tenor"
-                                    >
-                                        tenor
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label
-                                data-i18n="settings-pitches"
-                                for="rhythm-sheet-pitches"
-                                >Pitches</label
-                            >
-                            <div class="control-row">
-                                <select
-                                    id="rhythm-sheet-pitches"
-                                    data-setting="rhythm-sheet-pitches"
-                                >
-                                    <option
-                                        data-i18n="settings-value-pitches-natural"
-                                        value="natural"
-                                        selected
-                                    >
-                                        natural
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-pitches-chromatic"
-                                        value="chromatic"
-                                    >
-                                        chromatic
-                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -2297,10 +2318,144 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
+                        </h3>
+                        <div class="field">
+                            <label for="pitch-placement-range-min">
+                                <span data-i18n="settings-range"
+                                    >Range (cents)</span
+                                >
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="pitch-placement-settings-range-help"
+                                    aria-label="Minimum and maximum mistuning. Each trial is randomly flat or sharp within this range."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="range-controls">
+                                <input
+                                    id="pitch-placement-range-min"
+                                    data-setting="pitch-placement-range-min"
+                                    type="number"
+                                    min="0.1"
+                                    max="200"
+                                    step="0.1"
+                                    value="10.0"
+                                    data-i18n-aria-label="settings-minimum-range"
+                                    aria-label="Minimum range"
+                                />
+
+                                <span aria-hidden="true">-</span>
+
+                                <input
+                                    id="pitch-placement-range-max"
+                                    data-setting="pitch-placement-range-max"
+                                    type="number"
+                                    min="0.1"
+                                    max="200"
+                                    step="0.1"
+                                    value="50.0"
+                                    data-i18n-aria-label="settings-maximum-range"
+                                    aria-label="Maximum range"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="pitch-placement-interval">
+                                <span data-i18n="settings-interval"
+                                    >Interval</span
+                                >
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="pitch-placement-settings-interval-help"
+                                    aria-label="Equal-tempered distance from the reference note to the correctly tuned target before mistuning is applied."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="control-row">
+                                <select
+                                    id="pitch-placement-interval"
+                                    data-setting="pitch-placement-interval"
+                                >
+                                    <option
+                                        data-i18n="settings-value-interval-unison"
+                                        value="0"
+                                        selected
+                                    >
+                                        unison
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-octave"
+                                        value="12"
+                                    >
+                                        octave
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-perfect-fifth"
+                                        value="7"
+                                    >
+                                        perfect fifth
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-perfect-fourth"
+                                        value="5"
+                                    >
+                                        perfect fourth
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-major-third"
+                                        value="4"
+                                    >
+                                        major third
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-minor-third"
+                                        value="3"
+                                    >
+                                        minor third
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-major-second"
+                                        value="2"
+                                    >
+                                        major second
+                                    </option>
+
+                                    <option
+                                        data-i18n="settings-value-interval-minor-second"
+                                        value="1"
+                                    >
+                                        minor second
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label
@@ -2397,153 +2552,6 @@
                         </div>
 
                         <div class="field">
-                            <label for="pitch-placement-range-min">
-                                <span data-i18n="settings-range"
-                                    >Range (cents)</span
-                                >
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="pitch-placement-settings-range-help"
-                                    aria-label="Minimum and maximum mistuning. Each trial is randomly flat or sharp within this range."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
-                            <div class="range-controls">
-                                <input
-                                    id="pitch-placement-range-min"
-                                    data-setting="pitch-placement-range-min"
-                                    type="number"
-                                    min="0.1"
-                                    max="200"
-                                    step="0.1"
-                                    value="10.0"
-                                    data-i18n-aria-label="settings-minimum-range"
-                                    aria-label="Minimum range"
-                                />
-
-                                <span aria-hidden="true">-</span>
-
-                                <input
-                                    id="pitch-placement-range-max"
-                                    data-setting="pitch-placement-range-max"
-                                    type="number"
-                                    min="0.1"
-                                    max="200"
-                                    step="0.1"
-                                    value="50.0"
-                                    data-i18n-aria-label="settings-maximum-range"
-                                    aria-label="Maximum range"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label
-                                data-i18n="settings-duration"
-                                for="pitch-placement-duration"
-                            >
-                                Duration (seconds)
-                            </label>
-
-                            <div class="control-row">
-                                <input
-                                    id="pitch-placement-duration"
-                                    data-setting="pitch-placement-duration"
-                                    type="number"
-                                    min="0.1"
-                                    max="10"
-                                    step="0.1"
-                                    value="1.0"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="pitch-placement-interval">
-                                <span data-i18n="settings-interval"
-                                    >Interval</span
-                                >
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="pitch-placement-settings-interval-help"
-                                    aria-label="Equal-tempered distance from the reference note to the correctly tuned target before mistuning is applied."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
-                            <div class="control-row">
-                                <select
-                                    id="pitch-placement-interval"
-                                    data-setting="pitch-placement-interval"
-                                >
-                                    <option
-                                        data-i18n="settings-value-interval-unison"
-                                        value="0"
-                                        selected
-                                    >
-                                        unison
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-octave"
-                                        value="12"
-                                    >
-                                        octave
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-perfect-fifth"
-                                        value="7"
-                                    >
-                                        perfect fifth
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-perfect-fourth"
-                                        value="5"
-                                    >
-                                        perfect fourth
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-major-third"
-                                        value="4"
-                                    >
-                                        major third
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-minor-third"
-                                        value="3"
-                                    >
-                                        minor third
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-major-second"
-                                        value="2"
-                                    >
-                                        major second
-                                    </option>
-
-                                    <option
-                                        data-i18n="settings-value-interval-minor-second"
-                                        value="1"
-                                    >
-                                        minor second
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="field">
                             <label for="pitch-placement-adaptive">
                                 <span data-i18n="settings-adaptive-difficulty"
                                     >Adaptive difficulty</span
@@ -2577,6 +2585,25 @@
                                         on
                                     </option>
                                 </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-note-duration"
+                                for="pitch-placement-duration"
+                                >Note duration (seconds)</label
+                            >
+                            <div class="control-row">
+                                <input
+                                    id="pitch-placement-duration"
+                                    data-setting="shared-duration"
+                                    type="number"
+                                    min="0.2"
+                                    max="2.0"
+                                    step="0.1"
+                                    value="0.7"
+                                />
                             </div>
                         </div>
                     </div>
@@ -2781,10 +2808,10 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
                         </h3>
                         <div class="field">
                             <label for="pitch-memory-type">
@@ -2817,79 +2844,6 @@
                                     </option>
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="pitch-memory-timbre">
-                                <span data-i18n="settings-timbre">Timbre</span>
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="settings-timbre-help"
-                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
-                            <div class="control-row">
-                                <select
-                                    id="pitch-memory-timbre"
-                                    data-setting="shared-timbre"
-                                    data-timbre="pitch-memory"
-                                >
-                                    <optgroup
-                                        data-i18n-label="settings-timbre-tones"
-                                        label="tones"
-                                    >
-                                        <option
-                                            data-i18n="settings-value-timbre-sine"
-                                            value="sine"
-                                        >
-                                            sine
-                                        </option>
-                                        <option
-                                            data-i18n="settings-value-timbre-triangle"
-                                            value="triangle"
-                                        >
-                                            triangle
-                                        </option>
-                                    </optgroup>
-                                    <optgroup
-                                        data-i18n-label="settings-timbre-instruments"
-                                        label="instruments"
-                                    >
-                                        <option
-                                            data-i18n="settings-value-timbre-piano"
-                                            value="piano"
-                                            selected
-                                        >
-                                            piano
-                                        </option>
-                                    </optgroup>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label
-                                data-i18n="settings-soundfont"
-                                for="pitch-memory-soundfont"
-                                >SoundFont</label
-                            >
-                            <div class="control-row">
-                                <select
-                                    id="pitch-memory-soundfont"
-                                    data-setting="shared-soundfont"
-                                ></select>
-                            </div>
-                            <p
-                                class="soundfont-status"
-                                data-output="soundfont-status"
-                                role="status"
-                                hidden
-                            ></p>
                         </div>
 
                         <div class="field" data-pitch-memory-type="novel">
@@ -2973,6 +2927,106 @@
                                     <option value="31" selected>31</option>
                                     <option value="71">71</option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
+                        </h3>
+                        <div class="field">
+                            <label for="pitch-memory-timbre">
+                                <span data-i18n="settings-timbre">Timbre</span>
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="settings-timbre-help"
+                                    aria-label="Choose a tone or an instrument from the selected SoundFont. This choice applies to all practice tools."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="control-row">
+                                <select
+                                    id="pitch-memory-timbre"
+                                    data-setting="shared-timbre"
+                                    data-timbre="pitch-memory"
+                                >
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-tones"
+                                        label="tones"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-sine"
+                                            value="sine"
+                                        >
+                                            sine
+                                        </option>
+                                        <option
+                                            data-i18n="settings-value-timbre-triangle"
+                                            value="triangle"
+                                        >
+                                            triangle
+                                        </option>
+                                    </optgroup>
+                                    <optgroup
+                                        data-i18n-label="settings-timbre-instruments"
+                                        label="instruments"
+                                    >
+                                        <option
+                                            data-i18n="settings-value-timbre-piano"
+                                            value="piano"
+                                            selected
+                                        >
+                                            piano
+                                        </option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-soundfont"
+                                for="pitch-memory-soundfont"
+                                >SoundFont</label
+                            >
+                            <div class="control-row">
+                                <select
+                                    id="pitch-memory-soundfont"
+                                    data-setting="shared-soundfont"
+                                ></select>
+                            </div>
+                            <p
+                                class="soundfont-status"
+                                data-output="soundfont-status"
+                                role="status"
+                                hidden
+                            ></p>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-note-duration"
+                                for="pitch-memory-duration"
+                                >Note duration (seconds)</label
+                            >
+                            <div class="control-row">
+                                <input
+                                    id="pitch-memory-duration"
+                                    data-setting="shared-duration"
+                                    type="number"
+                                    min="0.2"
+                                    max="2.0"
+                                    step="0.1"
+                                    value="0.7"
+                                />
                             </div>
                         </div>
                     </div>
@@ -3078,10 +3132,99 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
+                        </h3>
+                        <div class="field">
+                            <label for="match-target-range-min">
+                                <span data-i18n="settings-range"
+                                    >Range (cents)</span
+                                >
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="match-target-settings-range-help"
+                                    aria-label="Minimum and maximum distance from the target to answer tones."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="range-controls">
+                                <input
+                                    id="match-target-range-min"
+                                    data-setting="match-target-range-min"
+                                    type="number"
+                                    min="0.1"
+                                    max="1200"
+                                    step="0.1"
+                                    value="10.0"
+                                    data-i18n-aria-label="settings-minimum-range"
+                                    aria-label="Minimum range"
+                                />
+
+                                <span aria-hidden="true">-</span>
+
+                                <input
+                                    id="match-target-range-max"
+                                    data-setting="match-target-range-max"
+                                    type="number"
+                                    min="0.1"
+                                    max="1200"
+                                    step="0.1"
+                                    value="50.0"
+                                    data-i18n-aria-label="settings-maximum-range"
+                                    aria-label="Maximum range"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="match-target-count">
+                                <span data-i18n="settings-answers"
+                                    >Answers</span
+                                >
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="match-target-settings-count-help"
+                                    aria-label="Number of choices. Exactly one answer is the selected target note."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="control-row">
+                                <select
+                                    id="match-target-count"
+                                    data-setting="match-target-count"
+                                >
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5" selected>5</option>
+                                    <option value="6">6</option>
+
+                                    <option value="7">7</option>
+
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label
@@ -3178,108 +3321,6 @@
                         </div>
 
                         <div class="field">
-                            <label for="match-target-range-min">
-                                <span data-i18n="settings-range"
-                                    >Range (cents)</span
-                                >
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="match-target-settings-range-help"
-                                    aria-label="Minimum and maximum distance from the target to answer tones."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
-                            <div class="range-controls">
-                                <input
-                                    id="match-target-range-min"
-                                    data-setting="match-target-range-min"
-                                    type="number"
-                                    min="0.1"
-                                    max="1200"
-                                    step="0.1"
-                                    value="10.0"
-                                    data-i18n-aria-label="settings-minimum-range"
-                                    aria-label="Minimum range"
-                                />
-
-                                <span aria-hidden="true">-</span>
-
-                                <input
-                                    id="match-target-range-max"
-                                    data-setting="match-target-range-max"
-                                    type="number"
-                                    min="0.1"
-                                    max="1200"
-                                    step="0.1"
-                                    value="50.0"
-                                    data-i18n-aria-label="settings-maximum-range"
-                                    aria-label="Maximum range"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label
-                                data-i18n="settings-duration"
-                                for="match-target-duration"
-                            >
-                                Duration (seconds)
-                            </label>
-
-                            <div class="control-row">
-                                <input
-                                    id="match-target-duration"
-                                    data-setting="match-target-duration"
-                                    type="number"
-                                    min="0.1"
-                                    max="10"
-                                    step="0.1"
-                                    value="1.0"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="match-target-count">
-                                <span data-i18n="settings-answers"
-                                    >Answers</span
-                                >
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="match-target-settings-count-help"
-                                    aria-label="Number of choices. Exactly one answer is the selected target note."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
-                            <div class="control-row">
-                                <select
-                                    id="match-target-count"
-                                    data-setting="match-target-count"
-                                >
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5" selected>5</option>
-                                    <option value="6">6</option>
-
-                                    <option value="7">7</option>
-
-                                    <option value="8">8</option>
-                                    <option value="9">9</option>
-                                    <option value="10">10</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="field">
                             <label for="match-target-adaptive">
                                 <span data-i18n="settings-adaptive-difficulty"
                                     >Adaptive difficulty</span
@@ -3313,6 +3354,25 @@
                                         on
                                     </option>
                                 </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label
+                                data-i18n="settings-note-duration"
+                                for="match-target-duration"
+                                >Note duration (seconds)</label
+                            >
+                            <div class="control-row">
+                                <input
+                                    id="match-target-duration"
+                                    data-setting="shared-duration"
+                                    type="number"
+                                    min="0.2"
+                                    max="2.0"
+                                    step="0.1"
+                                    value="0.7"
+                                />
                             </div>
                         </div>
                     </div>
@@ -3418,10 +3478,10 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
                         </h3>
                         <div class="field">
                             <label
@@ -3446,6 +3506,15 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
+                        </h3>
                         <div class="field">
                             <label for="match-identification-timbre"
                                 ><span data-i18n="settings-timbre">Timbre</span>
@@ -3515,21 +3584,22 @@
                                 hidden
                             ></p>
                         </div>
+
                         <div class="field">
                             <label
-                                data-i18n="settings-duration"
+                                data-i18n="settings-note-duration"
                                 for="match-identification-duration"
-                                >Duration (seconds)</label
+                                >Note duration (seconds)</label
                             >
                             <div class="control-row">
                                 <input
                                     id="match-identification-duration"
-                                    data-setting="match-identification-duration"
+                                    data-setting="shared-duration"
                                     type="number"
-                                    min="0.1"
-                                    max="10"
+                                    min="0.2"
+                                    max="2.0"
                                     step="0.1"
-                                    value="1.0"
+                                    value="0.7"
                                 />
                             </div>
                         </div>
@@ -3651,10 +3721,10 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
                         </h3>
                         <div class="field">
                             <label
@@ -3674,6 +3744,7 @@
                                 </select>
                             </div>
                         </div>
+
                         <div class="field">
                             <label for="match-melody-scale">
                                 <span data-i18n="match-melody-settings-scale"
@@ -3713,6 +3784,7 @@
                                 </select>
                             </div>
                         </div>
+
                         <div class="field">
                             <label for="match-melody-key">
                                 <span data-i18n="match-melody-settings-key"
@@ -3741,6 +3813,7 @@
                                 </select>
                             </div>
                         </div>
+
                         <div class="field">
                             <label for="match-melody-reference">
                                 <span
@@ -3781,6 +3854,15 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
+                        </h3>
                         <div class="field">
                             <label for="match-melody-timbre"
                                 ><span data-i18n="settings-timbre">Timbre</span>
@@ -3850,6 +3932,7 @@
                                 hidden
                             ></p>
                         </div>
+
                         <div class="field">
                             <label
                                 data-i18n="settings-note-duration"
@@ -3859,12 +3942,12 @@
                             <div class="control-row">
                                 <input
                                     id="match-melody-duration"
-                                    data-setting="match-melody-duration"
+                                    data-setting="shared-duration"
                                     type="number"
                                     min="0.2"
                                     max="2.0"
                                     step="0.1"
-                                    value="0.5"
+                                    value="0.7"
                                 />
                             </div>
                         </div>
@@ -3985,10 +4068,10 @@
 
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-shared-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label for="interval-recognition-level">
@@ -4180,16 +4263,15 @@
                             <label
                                 data-i18n="settings-note-duration"
                                 for="interval-recognition-duration"
+                                >Note duration (seconds)</label
                             >
-                                Note duration (seconds)
-                            </label>
                             <div class="control-row">
                                 <input
                                     id="interval-recognition-duration"
-                                    data-setting="shared-interval-duration"
+                                    data-setting="shared-duration"
                                     type="number"
-                                    min="0.1"
-                                    max="3"
+                                    min="0.2"
+                                    max="2.0"
                                     step="0.1"
                                     value="0.7"
                                 />
@@ -4310,10 +4392,10 @@
 
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-shared-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label for="interval-construction-level">
@@ -4505,16 +4587,15 @@
                             <label
                                 data-i18n="settings-note-duration"
                                 for="interval-construction-duration"
+                                >Note duration (seconds)</label
                             >
-                                Note duration (seconds)
-                            </label>
                             <div class="control-row">
                                 <input
                                     id="interval-construction-duration"
-                                    data-setting="shared-interval-duration"
+                                    data-setting="shared-duration"
                                     type="number"
-                                    min="0.1"
-                                    max="3"
+                                    min="0.2"
+                                    max="2.0"
                                     step="0.1"
                                     value="0.7"
                                 />
@@ -4756,10 +4837,62 @@
                     </div>
                     <div class="settings field-grid">
                         <h3
-                            data-i18n="settings-heading"
+                            data-i18n="settings-tool-heading"
                             class="settings-heading"
                         >
-                            Settings
+                            Tool Settings
+                        </h3>
+                        <div class="field">
+                            <label for="chord-quality-playback">
+                                <span data-i18n="settings-playback"
+                                    >Playback</span
+                                >
+
+                                <span
+                                    class="info-tip"
+                                    tabindex="0"
+                                    data-i18n-aria-label="chord-quality-settings-playback-help"
+                                    aria-label="Together plays all chord tones at once. Ascending plays them one at a time from lowest to highest; descending plays them from highest to lowest."
+                                >
+                                    ⓘ
+                                </span>
+                            </label>
+
+                            <div class="control-row">
+                                <select
+                                    id="chord-quality-playback"
+                                    data-setting="chord-quality-playback"
+                                >
+                                    <option
+                                        data-i18n="settings-value-playback-together"
+                                        value="together"
+                                        selected
+                                    >
+                                        together
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-playback-ascending"
+                                        value="ascending"
+                                    >
+                                        ascending
+                                    </option>
+                                    <option
+                                        data-i18n="settings-value-playback-descending"
+                                        value="descending"
+                                    >
+                                        descending
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings field-grid">
+                        <h3
+                            data-i18n="settings-shared-heading"
+                            class="settings-heading"
+                        >
+                            Shared Settings
                         </h3>
                         <div class="field">
                             <label for="chord-quality-timbre">
@@ -4835,46 +4968,21 @@
                         </div>
 
                         <div class="field">
-                            <label for="chord-quality-playback">
-                                <span data-i18n="settings-playback"
-                                    >Playback</span
-                                >
-
-                                <span
-                                    class="info-tip"
-                                    tabindex="0"
-                                    data-i18n-aria-label="chord-quality-settings-playback-help"
-                                    aria-label="Together plays all chord tones at once. Ascending plays them one at a time from lowest to highest; descending plays them from highest to lowest."
-                                >
-                                    ⓘ
-                                </span>
-                            </label>
-
+                            <label
+                                data-i18n="settings-note-duration"
+                                for="chord-quality-duration"
+                                >Note duration (seconds)</label
+                            >
                             <div class="control-row">
-                                <select
-                                    id="chord-quality-playback"
-                                    data-setting="chord-quality-playback"
-                                >
-                                    <option
-                                        data-i18n="settings-value-playback-together"
-                                        value="together"
-                                        selected
-                                    >
-                                        together
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-playback-ascending"
-                                        value="ascending"
-                                    >
-                                        ascending
-                                    </option>
-                                    <option
-                                        data-i18n="settings-value-playback-descending"
-                                        value="descending"
-                                    >
-                                        descending
-                                    </option>
-                                </select>
+                                <input
+                                    id="chord-quality-duration"
+                                    data-setting="shared-duration"
+                                    type="number"
+                                    min="0.2"
+                                    max="2.0"
+                                    step="0.1"
+                                    value="0.7"
+                                />
                             </div>
                         </div>
                     </div>
